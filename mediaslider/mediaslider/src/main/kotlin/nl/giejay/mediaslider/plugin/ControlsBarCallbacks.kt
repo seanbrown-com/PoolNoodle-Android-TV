@@ -12,6 +12,10 @@ data class ControlsOverlayCallbacks(
     val onOpenDetails: () -> Unit = {},
     val onOpenOverlay: () -> Unit = {},
     val onToggleFavorite: (assetId: String, newValue: Boolean) -> Unit = { _, _ -> },
+    val onHide: ((assetId: String, resume: () -> Unit) -> Unit)? = null,
+    val onPlaybackFinished: () -> Unit = {},
+    val onVisibilityChanged: (Boolean) -> Unit = {},
+    val captions: (suspend (String) -> List<CaptionCue>)? = null,
 )
 
 /** Cycles slide interval presets in a predictable D-pad order. */

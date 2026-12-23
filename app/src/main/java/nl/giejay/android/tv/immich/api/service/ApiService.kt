@@ -56,6 +56,9 @@ interface ApiService {
     @PUT("assets/{id}")
     suspend fun updateAsset(@Path("id") id: String, @Body request: UpdateAssetRequest): Response<Asset>
 
+    @PUT("assets/{id}")
+    suspend fun setVisibility(@Path("id") id: String, @Body fields: Map<String, String>): Response<Asset>
+
     @GET("partners")
     suspend fun listPartners(@Query("direction") direction: String = "shared-with"): Response<List<Partner>>
 

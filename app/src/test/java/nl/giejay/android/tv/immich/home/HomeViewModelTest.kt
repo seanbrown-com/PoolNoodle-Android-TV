@@ -68,9 +68,8 @@ class HomeViewModelTest {
             albums = listOf(album),
             people = listOf(person),
             recentAssets = listOf(asset),
-            randomAssets = listOf(Asset(id = "random-1", type = "IMAGE", originalFileName = "rand.jpg")),
+            favoritesAssets = listOf(Asset(id = "random-1", type = "IMAGE", originalFileName = "rand.jpg")),
             seasonalAssets = listOf(Asset(id = "seasonal-1", type = "IMAGE", originalFileName = "season.jpg")),
-            folderPaths = listOf("/library/2025", "/library/2024"),
         )
     }
 
@@ -138,17 +137,17 @@ class HomeViewModelTest {
 
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
 
-        viewModel.selectDestination(HomeSection.RANDOM.name)
-        assertThat(viewModel.uiState.value.selectedDestinationId).isEqualTo(HomeSection.RANDOM.name)
+        viewModel.selectDestination(HomeSection.FAVORITES.name)
+        assertThat(viewModel.uiState.value.selectedDestinationId).isEqualTo(HomeSection.FAVORITES.name)
 
         store.save(
             HomeLayoutDefaults.defaultLayout().map {
-                if (it.section == HomeSection.RANDOM) it.copy(visible = false) else it
+                if (it.section == HomeSection.FAVORITES) it.copy(visible = false) else it
             },
         )
 
         val state = viewModel.uiState.value
-        assertThat(state.destinations.map { it.id }).doesNotContain(HomeSection.RANDOM.name)
+        assertThat(state.destinations.map { it.id }).doesNotContain(HomeSection.FAVORITES.name)
         assertThat(state.destinations.map { it.id }).contains(HomeSection.SETTINGS.name)
         assertThat(state.selectedDestinationId).isEqualTo(HOME_OVERVIEW_ID)
     }
@@ -167,7 +166,7 @@ class HomeViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
 
         val state = viewModel.uiState.value
-        val random = state.sections.first { it.sectionId == HomeSection.RANDOM.name }
+        val random = state.sections.first { it.sectionId == HomeSection.FAVORITES.name }
         val seasonal = state.sections.first { it.sectionId == HomeSection.SEASONAL.name }
         assertThat(random.cards.single().thumbnailUrl)
             .isEqualTo("https://photos.example.com/api/assets/random-1/thumbnail?size=thumbnail&edited=true")

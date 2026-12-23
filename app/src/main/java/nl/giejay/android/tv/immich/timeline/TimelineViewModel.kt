@@ -26,7 +26,6 @@ import kotlinx.coroutines.withContext
 import nl.giejay.android.tv.immich.api.model.Asset
 import nl.giejay.android.tv.immich.api.model.Memory
 import nl.giejay.android.tv.immich.api.model.TimelineAsset
-import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.SHOW_PARTNER_PHOTOS_IN_TIMELINE
 import nl.giejay.android.tv.immich.shared.prefs.SLIDER_FORCE_ORIGINAL_VIDEO
@@ -88,7 +87,6 @@ class TimelineViewModel @Inject constructor(
             it.copy(
                 partnerName = partnerName,
                 hostName = preferences.hostName,
-                apiKey = preferences.get(API_KEY),
                 loadEdited = preferences.get(SLIDER_LOAD_EDITED_PHOTO),
                 forceOriginalVideo = preferences.get(SLIDER_FORCE_ORIGINAL_VIDEO),
             )

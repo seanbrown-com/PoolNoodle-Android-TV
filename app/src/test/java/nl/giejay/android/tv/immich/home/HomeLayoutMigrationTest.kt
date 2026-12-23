@@ -22,19 +22,21 @@ class HomeLayoutMigrationTest {
             HomeSection.FOLDERS -> "Folders"
             HomeSection.PARTNERS -> "Partners"
             HomeSection.SETTINGS -> "Settings"
+            else -> section.name
         }
     }
 
     @Test
     fun migratesHiddenLegacyTitlesToInvisibleSections() {
         val migrated = HomeLayoutMigration.migrate(
-            hiddenLegacyTitles = setOf("Random", "Folders"),
+            hiddenLegacyTitles = setOf("Random", "Folders", "People"),
             titleFor = englishTitles,
         )
 
         val visibilityBySection = migrated.associate { it.section to it.visible }
-        assertThat(visibilityBySection[HomeSection.RANDOM]).isFalse()
-        assertThat(visibilityBySection[HomeSection.FOLDERS]).isFalse()
+        assertThat(visibilityBySection[HomeSection.PEOPLE]).isFalse()
+        assertThat(visibilityBySection[HomeSection.RANDOM]).isNull()
+        assertThat(visibilityBySection[HomeSection.FOLDERS]).isNull()
         assertThat(visibilityBySection[HomeSection.ALBUMS]).isTrue()
         assertThat(visibilityBySection[HomeSection.TIMELINE]).isTrue()
     }
@@ -48,7 +50,7 @@ class HomeLayoutMigrationTest {
 
         val visibilityBySection = migrated.associate { it.section to it.visible }
         assertThat(visibilityBySection[HomeSection.SETTINGS]).isTrue()
-        assertThat(visibilityBySection[HomeSection.PARTNERS]).isFalse()
+        assertThat(visibilityBySection[HomeSection.PARTNERS]).isNull()
     }
 
     @Test
@@ -61,7 +63,7 @@ class HomeLayoutMigrationTest {
 
         val normalized = HomeLayoutMigration.normalize(partial)
 
-        assertThat(normalized.map { it.section }.distinct()).hasSize(HomeSection.entries.size)
+        assertThat(normalized.map { it.section }.distinct()).hasSize(HomeLayoutDefaults.available.size)
         assertThat(normalized.first()).isEqualTo(HomeSectionSetting(HomeSection.ALBUMS, visible = true))
         assertThat(normalized.last()).isEqualTo(HomeSectionSetting(HomeSection.SETTINGS, visible = true))
     }
@@ -78,7 +80,7 @@ class HomeLayoutMigrationTest {
         val storedConfig = prefs.get(HOME_LAYOUT)
 
         assertThat(storedConfig.migratedFromLegacy).isTrue()
-        assertThat(loaded.first { it.section == HomeSection.PARTNERS }.visible).isFalse()
+        assertThat(loaded.map { it.section }).doesNotContain(HomeSection.PARTNERS)
         assertThat(loaded.first { it.section == HomeSection.SEASONAL }.visible).isFalse()
         assertThat(loaded.first { it.section == HomeSection.SETTINGS }.visible).isTrue()
         assertThat(prefs.get(HIDDEN_HOME_ITEMS)).isEqualTo(legacyHidden)

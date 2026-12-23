@@ -10,14 +10,14 @@ import nl.giejay.android.tv.immich.api.model.AssetResponse
 import nl.giejay.android.tv.immich.api.model.MapMarker
 import nl.giejay.android.tv.immich.api.model.Memory
 import nl.giejay.android.tv.immich.api.model.Partner
+import nl.giejay.android.tv.immich.api.model.PeopleResponse
 import nl.giejay.android.tv.immich.api.model.Person
 import nl.giejay.android.tv.immich.api.model.PhotoSearchRequest
-import nl.giejay.android.tv.immich.api.model.PeopleResponse
 import nl.giejay.android.tv.immich.api.model.SearchRequest
-import nl.giejay.android.tv.immich.api.model.UpdateAssetRequest
 import nl.giejay.android.tv.immich.api.model.SearchResponse
 import nl.giejay.android.tv.immich.api.model.TimeBucketSummary
 import nl.giejay.android.tv.immich.api.model.TimelineAsset
+import nl.giejay.android.tv.immich.api.model.UpdateAssetRequest
 import nl.giejay.android.tv.immich.api.model.toTimelineAssets
 import nl.giejay.android.tv.immich.api.serializer.ApiJson
 import nl.giejay.android.tv.immich.api.service.ApiService
@@ -28,6 +28,7 @@ import nl.giejay.android.tv.immich.shared.prefs.DEBUG_MODE
 import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.prefs.RECENT_ASSETS_MONTHS_BACK
+import nl.giejay.android.tv.immich.shared.prefs.SESSION_TOKEN
 import nl.giejay.android.tv.immich.shared.prefs.SHOW_PARTNER_PHOTOS_IN_TIMELINE
 import nl.giejay.android.tv.immich.shared.prefs.SIMILAR_ASSETS_PERIOD_DAYS
 import nl.giejay.android.tv.immich.shared.prefs.SIMILAR_ASSETS_YEARS_BACK
@@ -46,14 +47,18 @@ data class ApiClientConfig(
     val hostName: String,
     val apiKey: String,
     val disableSslVerification: Boolean,
-    val debugMode: Boolean
+    val debugMode: Boolean,
+    val sessionToken: String = "",
 ) {
+    override fun toString(): String = "ApiClientConfig(hostName=$hostName)"
+
     companion object {
         fun fromPrefs(): ApiClientConfig = ApiClientConfig(
             PreferenceManager.hostName,
             PreferenceManager.get(API_KEY),
             PreferenceManager.get(DISABLE_SSL_VERIFICATION),
-            PreferenceManager.get(DEBUG_MODE)
+            PreferenceManager.get(DEBUG_MODE),
+            PreferenceManager.get(SESSION_TOKEN),
         )
     }
 }
@@ -130,10 +135,13 @@ class ApiClient(private val config: ApiClientConfig) {
     }
 
     private val retrofit = Retrofit.Builder()
-        .client(ApiClientFactory.getClient(config.disableSslVerification, config.apiKey, config.debugMode))
+        .client(ApiClientFactory.getClient(config))
         .addConverterFactory(ApiJson.asConverterFactory("application/json".toMediaType()))
         .baseUrl("${config.hostName}/api/")
         .build()
+
+    internal val videos by lazy { retrofit.create(nl.giejay.android.tv.immich.home.VideoApi::class.java) }
+    internal val hasSession get() = config.sessionToken.isNotEmpty()
 
     private val service: ApiService = retrofit.create(ApiService::class.java)
 
@@ -317,6 +325,10 @@ class ApiClient(private val config: ApiClientConfig) {
 
     suspend fun getAsset(id: String): Either<String, Asset> {
         return executeAPICall(200) { service.getAsset(id) }
+    }
+
+    suspend fun archiveVideo(id: String): Either<String, Asset> = executeAPICall(200) {
+        service.setVisibility(id, mapOf("visibility" to "archive"))
     }
 
     suspend fun updateFavorite(id: String, isFavorite: Boolean): Either<String, Asset> {

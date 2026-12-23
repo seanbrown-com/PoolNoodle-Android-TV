@@ -439,5 +439,7 @@ private fun Asset.toPreviewAsset(hostName: String, loadEdited: Boolean) = Folder
         loadEdited = loadEdited,
     ),
     isVideo = isVideoAsset(),
+    duration = duration,
+    date = localDateTime?.substringBefore('T'),
     contentDescription = originalFileName ?: deviceAssetId.orEmpty(),
 )

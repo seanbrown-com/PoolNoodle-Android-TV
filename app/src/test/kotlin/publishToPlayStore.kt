@@ -49,7 +49,7 @@ object PlayStorePublisher {
         val transport = GoogleNetHttpTransport.newTrustedTransport()
         val jsonFactory = GsonFactory.getDefaultInstance()
         val publisher = AndroidPublisher.Builder(transport, jsonFactory, requestInitializer)
-            .setApplicationName("Immich TV (Unofficial)")
+            .setApplicationName("PoolNoodle TV")
             .build()
 
         val packageName = "nl.giejay.android.tv.immich"

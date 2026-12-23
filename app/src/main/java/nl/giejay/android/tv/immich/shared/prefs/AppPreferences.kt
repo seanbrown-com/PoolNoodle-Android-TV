@@ -34,7 +34,7 @@ interface AppPreferences {
     val hostName: String
         get() = normalizeHostName(get(HOST_NAME))
 
-    fun isLoggedIn(): Boolean = isValidHostCredentials(hostName, get(API_KEY))
+    fun isLoggedIn(): Boolean = isValidHostCredentials(hostName, get(API_KEY).ifBlank { get(SESSION_TOKEN) })
 }
 
 @Singleton

@@ -89,6 +89,7 @@ class PhotoDetailsViewModel @Inject constructor(
         return current.copy(
             isLoading = false,
             errorMessage = null,
+            heading = raw.heading,
             fileName = asset.originalFileName
                 ?: asset.originalPath?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }
                 ?: asset.deviceAssetId.orEmpty(),

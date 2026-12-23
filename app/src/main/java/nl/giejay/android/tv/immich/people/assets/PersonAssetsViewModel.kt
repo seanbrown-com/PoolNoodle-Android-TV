@@ -106,12 +106,23 @@ class PersonAssetsViewModel @Inject constructor(
                 settings.copy(favoritesOnly = !settings.favoritesOnly)
             }
             PersonAssetsAction.ToggleUseInScreensaver -> toggleScreensaverPerson(params)
-            PersonAssetsAction.LoadMore -> loadNextPage()
+            PersonAssetsAction.LoadMore -> {
+                loadJob = viewModelScope.launch { pageLoadMutex.withLock { fetchNextPage() } }
+            }
             PersonAssetsAction.Refresh -> activeSettingsFlow.value?.let { loadFromStart(params, it) }
         }
     }
 
     fun currentAssets(): List<Asset> = loadState.value.assets
+
+    fun removeVideo(id: String): String? {
+        val state = loadState.value
+        val index = state.assets.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        val remaining = state.assets.filterNot { it.id == id }
+        loadState.value = state.copy(assets = remaining)
+        return remaining.getOrNull(index.coerceAtMost(remaining.lastIndex))?.id
+    }
 
     suspend fun loadMoreAssetsForSlider(): Pair<List<Asset>, Boolean> {
         // A grid prefetch may be fetching the next page right now; let it land before both read
@@ -178,12 +189,6 @@ class PersonAssetsViewModel @Inject constructor(
                     )
                 },
             )
-        }
-    }
-
-    private fun loadNextPage() {
-        loadJob = viewModelScope.launch {
-            pageLoadMutex.withLock { fetchNextPage() }
         }
     }
 

@@ -1,7 +1,7 @@
 {
-  "name": "immich-android-tv-e2e",
+  "name": "poolnoodle-android-tv-e2e",
   "private": true,
-  "description": "End-to-end tests for Immich Android TV using @giejay/android-e2e-runner against a pinned Immich server stack",
+  "description": "End-to-end tests for PoolNoodle TV using @giejay/android-e2e-runner against a pinned Immich server stack",
   "type": "module",
   "scripts": {
     "setup:appium": "android-e2e setup:appium",
@@ -14,8 +14,8 @@
     "emulators": "android-e2e emulators",
     "typecheck": "tsc --noEmit",
     "demo-library": "tsx support/generate_demo_library.ts",
-    "stack:up": "npm run demo-library && docker compose -p immich-tv-e2e -f docker-compose.e2e.yml up -d --wait",
-    "stack:down": "docker compose -p immich-tv-e2e -f docker-compose.e2e.yml down -v"
+    "stack:up": "npm run demo-library && docker compose -p poolnoodle-tv-e2e -f docker-compose.e2e.yml up -d --wait",
+    "stack:down": "docker compose -p poolnoodle-tv-e2e -f docker-compose.e2e.yml down -v"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",

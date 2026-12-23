@@ -11,7 +11,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.api.ApiClient
-import nl.giejay.android.tv.immich.shared.prefs.API_KEY
+import nl.giejay.android.tv.immich.api.ApiClientConfig
+import nl.giejay.android.tv.immich.api.mediaHeaders
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_ENABLED
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
@@ -44,11 +45,10 @@ class ScreenSaverService : DreamService(), MediaSliderListener, ScreenSaverAsset
             }
             ScreenSaverStartAction.START -> Unit
         }
-        val apiKey = PreferenceManager.get(API_KEY)
         mediaSliderView = MediaSliderView(this)
         mediaSliderView!!.setDefaultExoFactory(
             DefaultHttpDataSource.Factory()
-                .setDefaultRequestProperties(mapOf("x-api-key" to apiKey))
+                .setDefaultRequestProperties(ApiClientConfig.fromPrefs().mediaHeaders())
         )
         setContentView(mediaSliderView)
         isInteractive = true

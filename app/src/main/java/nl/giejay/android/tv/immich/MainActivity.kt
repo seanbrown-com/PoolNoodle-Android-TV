@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import arrow.core.getOrElse
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.giejay.android.tv.immich.api.ApiClient
 import nl.giejay.android.tv.immich.api.ApiClientConfig
+import nl.giejay.android.tv.immich.auth.PasswordSessions
 import nl.giejay.android.tv.immich.home.HomeFragmentDirections
 import nl.giejay.android.tv.immich.homescreenchannels.ChannelDeepLinks
 import nl.giejay.android.tv.immich.homescreenchannels.DeepLinkTarget
@@ -27,6 +29,7 @@ import nl.giejay.android.tv.immich.shared.prefs.HOST_NAME
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_ALBUMS
 import nl.giejay.android.tv.immich.shared.prefs.SCREENSAVER_TYPE
+import nl.giejay.android.tv.immich.shared.prefs.SESSION_TOKEN
 import nl.giejay.android.tv.immich.shared.util.toSliderItem
 import nl.giejay.android.tv.immich.shared.viewmodel.KeyEventsViewModel
 import nl.giejay.android.tv.immich.slider.ImmichMediaSliderArgs
@@ -34,6 +37,7 @@ import nl.giejay.android.tv.immich.slider.buildViewerSliderConfig
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.viewmodel.MediaSliderViewModel
 import timber.log.Timber
+import javax.inject.Inject
 
 
 /**
@@ -41,6 +45,8 @@ import timber.log.Timber
  */
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
+    @Inject
+    lateinit var sessions: PasswordSessions
     private lateinit var keyEventsModel: KeyEventsViewModel
     private lateinit var navGraph: NavGraph
     private lateinit var navController: NavController
@@ -83,6 +89,7 @@ class MainActivity : FragmentActivity() {
         val host = launchIntent.getStringExtra(EXTRA_E2E_HOST_NAME)?.trim().orEmpty()
         val apiKey = launchIntent.getStringExtra(EXTRA_E2E_API_KEY)?.trim().orEmpty()
         if (host.isNotEmpty() && apiKey.isNotEmpty()) {
+            PreferenceManager.save(SESSION_TOKEN, "")
             PreferenceManager.save(HOST_NAME, host)
             PreferenceManager.save(API_KEY, apiKey)
         }
@@ -172,6 +179,21 @@ class MainActivity : FragmentActivity() {
 
         // Set the graph to trigger loading the start destination
         navController.graph = navGraph
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val token = PreferenceManager.get(SESSION_TOKEN)
+        if (token.isEmpty()) return
+        lifecycleScope.launch {
+            if (sessions.expired(PreferenceManager.hostName, token) && token == PreferenceManager.get(SESSION_TOKEN)) {
+                PreferenceManager.save(SESSION_TOKEN, "")
+                navController.navigate(
+                    R.id.authFragment, null, NavOptions.Builder().setPopUpTo(R.id.nav_graph, false).build(),
+                )
+                Toast.makeText(this@MainActivity, R.string.login_expired, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     override fun onDestroy() {

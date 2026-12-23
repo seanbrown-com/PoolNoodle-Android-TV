@@ -101,10 +101,10 @@
     <string name="metadata">Метаданные</string>
 
     <!-- Screensaver dialogs and preferences -->
-    <string name="screensaver_set">Установить Immich как заставку</string>
+    <string name="screensaver_set">Установить PoolNoodle как заставку</string>
     <string name="screensaver_set_select_albums_first">Сначала выберите альбомы для отображения!</string>
     <string name="screensaver_not_possible_title">Невозможно установить заставку</string>
-    <string name="screensaver_not_possible">Не удалось запустить заставку для Immich из-за недействительного имени хоста/ключа API.</string>
+    <string name="screensaver_not_possible">Не удалось запустить заставку для PoolNoodle из-за недействительного имени хоста/ключа API.</string>
     <string name="close">Закрыть</string>
     <string name="interval">Интервал</string>
     <string name="screensaver_interval_desc">Интервал заставки</string>
@@ -220,19 +220,19 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">Войти по API-ключу</string>
-    <string name="auth_sign_in_by_api_key_desc">Войдите в ваш экземпляр Immich, введя API-ключ.</string>
+    <string name="auth_sign_in_by_api_key_desc">Войдите в ваш экземпляр PoolNoodle, введя API-ключ.</string>
     <string name="auth_sign_in_by_phone">Войти по телефону</string>
-    <string name="auth_sign_in_by_phone_desc">Войдите в ваш экземпляр Immich по телефону.</string>
+    <string name="auth_sign_in_by_phone_desc">Войдите в ваш экземпляр PoolNoodle по телефону.</string>
     <string name="auth_demo_mode">Демо-режим</string>
-    <string name="auth_demo_mode_desc">Войти в демонстрационный экземпляр Immich.</string>
+    <string name="auth_demo_mode_desc">Войти в демонстрационный экземпляр PoolNoodle.</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">Войдите на ваш сервер Immich или попробуйте демо.</string>
+    <string name="login_immich_description">Войдите на ваш сервер PoolNoodle или попробуйте демо.</string>
     <string name="server_url_hint">URL сервера (http[s]://…)</string>
     <string name="disable_ssl_verification">Отключить проверку SSL</string>
     <string name="disable_ssl_verification_desc">Используйте это только при проблемах с самоподписанными сертификатами!</string>
     <string name="debug_mode">Режим отладки</string>
-    <string name="debug_mode_desc">Включите это, если у вас возникают проблемы с получением данных Immich.</string>
+    <string name="debug_mode_desc">Включите это, если у вас возникают проблемы с получением данных PoolNoodle.</string>
     <string name="submit">Отправить</string>
     <string name="enter_server_url">Введите URL сервера (https://…)</string>
     <string name="enter_api_key">Введите API-ключ; если уже ввели, попробуйте снова выделить его и нажать Enter/OK, а не Назад</string>
@@ -247,7 +247,7 @@
 
     <!-- Albums ordering -->
 
-    <string name="could_not_load_assets">Не удалось загрузить элементы из Immich</string>
+    <string name="could_not_load_assets">Не удалось загрузить элементы из PoolNoodle</string>
     <string name="albums_order_asset_count">Количество элементов</string>
 
     <!-- Donate -->
@@ -321,7 +321,7 @@
     <string name="image_cache_size">Размер кеша изображений</string>
     <string name="image_cache_size_desc">Максимальный объём памяти для хранения загруженных фото на устройстве. Применяется при следующем полном запуске приложения (закройте его полностью или перезагрузите ТВ); при уменьшении кеш при этом очищается. По умолчанию: 250 MB.</string>
     <string name="server_check_in_progress">Проверка сервера…</string>
-    <string name="server_check_not_immich">Этот адрес ответил, но не как сервер Immich. Укажите адрес сервера без пути, например https://immich.example.org</string>
+    <string name="server_check_not_immich">Этот адрес ответил, но не как сервер PoolNoodle. Укажите адрес сервера без пути, например https://immich.example.org</string>
     <string name="server_check_http_error">Сервер ответил на /api/server/ping ошибкой %1$d. Проверьте адрес и обратный прокси.</string>
     <string name="server_check_unreachable">Не удалось подключиться к серверу. Проверьте адрес, сеть и настройку проверки SSL.</string>
 </resources>

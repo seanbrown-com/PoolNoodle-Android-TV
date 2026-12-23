@@ -3,6 +3,7 @@ package nl.giejay.android.tv.immich.shared.prefs
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
+import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
 import nl.giejay.android.tv.immich.security.ApiKeyCipher
 import nl.giejay.android.tv.immich.slider.FavoriteService
@@ -12,7 +13,6 @@ import nl.giejay.mediaslider.plugin.OverlayViewPlugin
 import nl.giejay.mediaslider.plugin.SliderControllerPlugin
 import nl.giejay.mediaslider.plugin.SliderKeyEventPlugin
 import nl.giejay.mediaslider.plugin.SliderViewPlugin
-import kotlin.reflect.KClass
 
 enum class MetaDataScreen {
     SCREENSAVER,
@@ -66,8 +66,8 @@ object PreferenceManager {
         get() = normalizeHostName(get(HOST_NAME))
 
     fun <T, PREFTYPE> save(key: Pref<T, *, PREFTYPE>, value: T) {
-        liveContext[key.key()] = value
         key.save(sharedPreference, value)
+        liveContext[key.key()] = value
     }
 
     fun <T> subscribe(key: Pref<T, *, *>, onChange: (T) -> Unit) {
@@ -78,12 +78,13 @@ object PreferenceManager {
         liveSharedPreferences.subscribeMultiple(keys, onChange)
     }
 
-    fun isLoggedId(): Boolean = isValid(get(HOST_NAME), get(API_KEY))
+    fun isLoggedId(): Boolean = isValid(hostName, get(API_KEY).ifBlank { get(SESSION_TOKEN) })
 
     fun isValid(hostName: String?, apiKey: String?): Boolean =
         isValidHostCredentials(hostName, apiKey)
 
     fun removeApiSettings() {
+        save(SESSION_TOKEN, "")
         save(HOST_NAME, "")
         save(API_KEY, "")
     }

@@ -43,31 +43,6 @@ private const val DEFAULT_SEEK_MAX = 100
 private const val FOCUSED_SCALE = 1.06f
 private const val IDLE_SCALE = 1.0f
 
-internal class ControlsBarViews(
-    val rootContainer: LinearLayout,
-    val videoProgressRow: LinearLayout,
-    val seekBar: SeekBar,
-    val positionText: TextView,
-    val durationText: TextView,
-    val glassPillBar: LinearLayout,
-    val previousButton: LinearLayout,
-    val playPauseButton: LinearLayout,
-    val playPauseIcon: ImageView,
-    val nextButton: LinearLayout,
-    val muteButton: LinearLayout,
-    val muteIcon: ImageView,
-    val externalPlayerButton: LinearLayout,
-    val intervalButton: LinearLayout,
-    val intervalLabel: TextView,
-    val shuffleButton: LinearLayout,
-    val detailsButton: LinearLayout,
-    val favoriteButton: LinearLayout,
-    val favoriteIcon: ImageView,
-    val overlayButton: LinearLayout,
-    val progressTrack: FrameLayout,
-    val progressFill: View,
-)
-
 private data class ButtonBuildSpec(
     @IdRes val viewId: Int,
     @DrawableRes val iconRes: Int,
@@ -131,14 +106,17 @@ internal object ControlsPillFactory {
             playPauseButton = primary.playPause,
             playPauseIcon = primary.playIcon,
             nextButton = primary.next,
+            captionButton = primary.cc,
+            captionIcon = primary.ccIcon,
             muteButton = primary.mute,
             muteIcon = primary.muteIcon,
-            externalPlayerButton = primary.external,
             intervalButton = secondary.interval,
             intervalLabel = secondary.intervalLabel,
             shuffleButton = secondary.shuffle,
+            autoplayButton = secondary.autoplay,
             detailsButton = secondary.details,
             favoriteButton = secondary.favorite,
+            hideButton = secondary.hide,
             favoriteIcon = secondary.favoriteIcon,
             overlayButton = secondary.overlay,
             progressTrack = track,
@@ -180,15 +158,15 @@ internal object ControlsPillFactory {
             ),
         )
         muteBtn.visibility = View.GONE
-        val (extBtn, _) = addButton(
+        val (cc, ccIcon) = addButton(
             pillBar, style, onInteraction,
             ButtonBuildSpec(
-                R.id.slider_ctrl_external, R.drawable.ic_open_external,
-                "slider_ctrl_external", R.string.open_in_external_player,
+                R.id.slider_ctrl_captions, R.drawable.ic_slider_cc,
+                "slider_ctrl_captions", R.string.media_enable_captions,
             ),
         )
-        extBtn.visibility = View.GONE
-        return PrimaryButtonsTuple(prevBtn, playBtn, playIcon, nextBtn, muteBtn, muteIcon, extBtn)
+        cc.visibility = View.GONE
+        return PrimaryButtonsTuple(prevBtn, playBtn, playIcon, nextBtn, muteBtn, muteIcon, cc, ccIcon)
     }
 
     private fun buildSecondaryButtons(
@@ -212,6 +190,14 @@ internal object ControlsPillFactory {
                 context.getString(R.string.slider_controls_shuffle),
             ),
         )
+        val (autoplayBtn, _) = addLabeledButton(
+            pillBar, style, onInteraction,
+            ButtonBuildSpec(
+                R.id.slider_ctrl_autoplay, R.drawable.ic_slider_autoplay,
+                "slider_ctrl_autoplay", R.string.slider_controls_autoplay,
+                context.getString(R.string.slider_controls_autoplay),
+            ),
+        )
         val (detailsBtn, _) = addLabeledButton(
             pillBar, style, onInteraction,
             ButtonBuildSpec(
@@ -227,6 +213,14 @@ internal object ControlsPillFactory {
                 "slider_ctrl_favorite", R.string.favorite,
             ),
         )
+        val (hideBtn, _) = addLabeledButton(
+            pillBar, style, onInteraction,
+            ButtonBuildSpec(
+                R.id.slider_ctrl_hide, R.drawable.ic_slider_hide,
+                "slider_ctrl_hide", R.string.slider_controls_hide,
+                context.getString(R.string.slider_controls_hide),
+            ),
+        )
         val (overlayBtn, _) = addLabeledButton(
             pillBar, style, onInteraction,
             ButtonBuildSpec(
@@ -235,7 +229,9 @@ internal object ControlsPillFactory {
                 context.getString(R.string.slider_controls_overlay),
             ),
         )
-        return SecondaryButtonsTuple(intervalBtn, intervalLbl, shuffleBtn, detailsBtn, favBtn, favIcon, overlayBtn)
+        return SecondaryButtonsTuple(
+            intervalBtn, intervalLbl, shuffleBtn, autoplayBtn, detailsBtn, favBtn, favIcon, hideBtn, overlayBtn,
+        )
     }
 
     fun applyStyle(views: ControlsBarViews, style: SliderStyle, isShuffleActive: Boolean, isFavorite: Boolean) {
@@ -249,13 +245,15 @@ internal object ControlsPillFactory {
             views.previousButton,
             views.nextButton,
             views.muteButton,
-            views.externalPlayerButton,
+            views.captionButton,
+            views.hideButton,
             views.intervalButton,
             views.detailsButton,
             views.overlayButton,
         ).forEach { it.background = secondaryPillDrawable(it.context, style, highlighted = false) }
 
         views.shuffleButton.background = secondaryPillDrawable(views.shuffleButton.context, style, isShuffleActive)
+        views.autoplayButton.apply { background = secondaryPillDrawable(context, style, isSelected) }
         views.favoriteButton.background = secondaryPillDrawable(views.favoriteButton.context, style, isFavorite)
         views.favoriteIcon.imageTintList = ColorStateList.valueOf(
             if (isFavorite) style.accentColor else style.primaryTextColor,
@@ -435,7 +433,8 @@ internal object ControlsPillFactory {
     ): StateListDrawable {
         val focused = GradientDrawable().apply {
             cornerRadius = context.dpF(FULL_PILL_RADIUS_DP)
-            setColor(ColorUtils.setAlphaComponent(style.primaryTextColor, FOCUSED_FILL_ALPHA))
+            val fill = if (highlighted) style.accentColor else style.primaryTextColor
+            setColor(ColorUtils.setAlphaComponent(fill, FOCUSED_FILL_ALPHA))
             setStroke(context.dp(FOCUS_STROKE_DP), style.accentColor)
         }
         val idle = GradientDrawable().apply {
@@ -467,16 +466,19 @@ internal object ControlsPillFactory {
         val next: LinearLayout,
         val mute: LinearLayout,
         val muteIcon: ImageView,
-        val external: LinearLayout,
+        val cc: LinearLayout,
+        val ccIcon: ImageView,
     )
 
     private data class SecondaryButtonsTuple(
         val interval: LinearLayout,
         val intervalLabel: TextView,
         val shuffle: LinearLayout,
+        val autoplay: LinearLayout,
         val details: LinearLayout,
         val favorite: LinearLayout,
         val favoriteIcon: ImageView,
+        val hide: LinearLayout,
         val overlay: LinearLayout,
     )
 }

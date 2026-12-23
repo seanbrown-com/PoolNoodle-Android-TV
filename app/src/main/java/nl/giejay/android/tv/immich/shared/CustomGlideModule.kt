@@ -11,6 +11,7 @@ import com.bumptech.glide.load.engine.cache.DiskCache
 import com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory
 import com.bumptech.glide.load.model.GlideUrl
 import com.bumptech.glide.module.AppGlideModule
+import nl.giejay.android.tv.immich.api.ApiClientConfig
 import nl.giejay.android.tv.immich.api.ApiClientFactory
 import nl.giejay.android.tv.immich.shared.jxl.JxlBitmapDecoder
 import nl.giejay.android.tv.immich.shared.prefs.API_KEY
@@ -20,6 +21,7 @@ import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
 import nl.giejay.android.tv.immich.shared.prefs.IMAGE_CACHE_SIZE_MB
 import nl.giejay.android.tv.immich.shared.prefs.LiveSharedPreferences
 import nl.giejay.android.tv.immich.shared.prefs.PreferenceManager
+import nl.giejay.android.tv.immich.shared.prefs.SESSION_TOKEN
 import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -33,25 +35,13 @@ class CustomGlideModule : AppGlideModule() {
         LiveSharedPreferences(PreferenceManager.sharedPreference)
 
     init {
-        prefs.listenMultiple(listOf(API_KEY.key(), DEBUG_MODE.key(), DISABLE_SSL_VERIFICATION.key()))
-            .observeForever {
-                reloadFactory(
-                    PreferenceManager.get(API_KEY), // listenMultiple's raw value is still encrypted
-                    it[DISABLE_SSL_VERIFICATION.key()] == true
-                )
-            }
+        val keys = listOf(SESSION_TOKEN.key(), API_KEY.key(), DEBUG_MODE.key(), DISABLE_SSL_VERIFICATION.key())
+        prefs.listenMultiple(keys).observeForever { reloadFactory() }
     }
 
-    private fun reloadFactory(apiKey: String, disableSsl: Boolean) {
+    private fun reloadFactory() {
         factory = if (PreferenceManager.isLoggedId()) {
-            OkHttpUrlLoader.Factory(
-                ApiClientFactory.getClient(
-                    disableSsl,
-                    apiKey,
-                    // never enable debug mode of responses in glide, too much data
-                    false
-                )
-            )
+            OkHttpUrlLoader.Factory(ApiClientFactory.getClient(ApiClientConfig.fromPrefs().copy(debugMode = false)))
         } else {
             OkHttpUrlLoader.Factory()
         }

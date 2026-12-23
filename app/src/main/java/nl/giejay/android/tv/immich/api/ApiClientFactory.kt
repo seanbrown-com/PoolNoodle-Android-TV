@@ -2,33 +2,51 @@ package nl.giejay.android.tv.immich.api
 
 import nl.giejay.android.tv.immich.api.interceptor.ResponseLoggingInterceptor
 import nl.giejay.android.tv.immich.api.util.UnsafeOkHttpClient
-import okhttp3.Interceptor
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import timber.log.Timber
+import okhttp3.Request
 
 object ApiClientFactory {
-
-    fun getClient(disableSsl: Boolean, apiKey: String, debugMode: Boolean): OkHttpClient {
-        val apiKeyInterceptor = interceptor(apiKey)
-        val builder = if (disableSsl)
+    fun getClient(config: ApiClientConfig): OkHttpClient {
+        val session = config.sessionToken.isNotEmpty()
+        val builder = if (!session && config.disableSslVerification) {
             UnsafeOkHttpClient.unsafeOkHttpClient()
-        else OkHttpClient.Builder()
-        builder.addInterceptor(apiKeyInterceptor)
-        return if(debugMode){
-            builder.addInterceptor(ResponseLoggingInterceptor()).build()
-        } else
-            builder.build()
+        } else {
+            OkHttpClient.Builder()
+        }
+        if (session) {
+            builder.followRedirects(false).followSslRedirects(false)
+        } else if (config.debugMode) {
+            builder.addInterceptor(ResponseLoggingInterceptor())
+        }
+        val server = config.hostName.toHttpUrlOrNull()
+        return builder.addInterceptor { chain ->
+            val request = chain.request()
+            chain.proceed(request.withCredentials(server, config))
+        }.build()
     }
 
-    private fun interceptor(apiKey: String): Interceptor = Interceptor { chain ->
-        try {
-            val newRequest = chain.request().newBuilder()
-                .addHeader("x-api-key", apiKey.trim())
-                .build()
-            chain.proceed(newRequest)
-        } catch (e: Exception) {
-            Timber.e(e, "Error adding API key header, invalid format")
-            chain.proceed(chain.request()) // Proceed with the original request if there's an error
+    private fun HttpUrl.sameOrigin(other: HttpUrl): Boolean =
+        scheme == other.scheme && host == other.host && port == other.port
+
+    private fun Request.withCredentials(server: HttpUrl?, config: ApiClientConfig): Request {
+        val prefix = server?.takeIf { url.sameOrigin(it) }
+            ?.let { it.encodedPath.trimEnd('/') + "/api/" }
+            ?.takeIf { url.encodedPath.startsWith(it) } ?: return this
+        val builder = newBuilder()
+        // The Home videos service accepts a session cookie for titles and captions.
+        if (config.sessionToken.isNotEmpty() && url.encodedPath.startsWith(prefix + "home-videos/")) {
+            builder.header("Cookie", "immich_access_token=" + config.sessionToken)
+        } else {
+            config.mediaHeaders().forEach { (name, value) -> builder.header(name, value) }
         }
+        return builder.build()
     }
+}
+
+internal fun ApiClientConfig.mediaHeaders(): Map<String, String> = when {
+    sessionToken.isNotEmpty() -> mapOf("Authorization" to "Bearer $sessionToken")
+    apiKey.isNotBlank() -> mapOf("x-api-key" to apiKey.trim())
+    else -> emptyMap()
 }

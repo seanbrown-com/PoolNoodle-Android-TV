@@ -70,8 +70,31 @@ class PhotoSearchScreenTest {
 
         composeRule.onNodeWithTag("photo_search_in").performClick()
         composeRule.onNodeWithTag("photo_search_mode_OCR").performClick()
-        composeRule.onNodeWithText("Text in photo").assertIsDisplayed()
+        composeRule.onNodeWithText("Text on Screen").assertIsDisplayed()
         assertThat(state.filters.mode).isEqualTo(PhotoSearchMode.OCR)
+        composeRule.onNodeWithTag("photo_search_in").performClick()
+        composeRule.onNodeWithTag("photo_search_mode_SPEECH").performClick()
+        composeRule.onNodeWithText("Spoken Word").assertIsDisplayed()
+        assertThat(state.filters.mode).isEqualTo(PhotoSearchMode.SPEECH)
+        composeRule.onNodeWithTag("photo_search_suggestions").assertDoesNotExist()
+    }
+
+    @Test
+    fun resultMetadataStaysBelowThePreviewEvenWhenFocused() {
+        val clip = Asset("clip", "VIDEO", originalFileName = "canoe.mov", duration = "65000", speechExcerpt = "paddle")
+        setScreen(PhotoSearchUiState(searched = true, assets = listOf(clip)))
+        val tile = composeRule.onNodeWithTag("photo_search_result_clip")
+        val name = composeRule.onNodeWithText("canoe.mov", useUnmergedTree = true)
+        val quote = composeRule.onNodeWithText("paddle", useUnmergedTree = true)
+        name.assertIsDisplayed()
+        quote.assertIsDisplayed()
+        tile.performSemanticsAction(SemanticsActions.RequestFocus)
+        composeRule.onNodeWithText("1:05", useUnmergedTree = true).assertIsDisplayed()
+        val frame = composeRule.onNodeWithTag("video_frame_clip", useUnmergedTree = true)
+        val poster = frame.fetchSemanticsNode().boundsInRoot
+        assertThat(poster.width / poster.height).isWithin(0.02f).of(16f / 9f)
+        assertThat(name.fetchSemanticsNode().boundsInRoot.top).isAtLeast(poster.bottom)
+        assertThat(quote.fetchSemanticsNode().boundsInRoot.top).isAtLeast(poster.bottom)
     }
 
     @Test
@@ -169,7 +192,7 @@ class PhotoSearchScreenTest {
 
     @Test
     fun suggestionStartsASmartSearchForThatPhrase() {
-        val state = setScreen(PhotoSearchUiState(filters = PhotoSearchFilters(mode = PhotoSearchMode.FILE_NAME)))
+        val state = setScreen(PhotoSearchUiState())
 
         composeRule.onNodeWithTag("photo_search_suggestions").assertIsDisplayed()
         composeRule.onNodeWithText("red car").performClick()
@@ -196,7 +219,8 @@ class PhotoSearchScreenTest {
             ),
         )
 
-        composeRule.onNodeWithTag("photo_search_summary").assertTextEquals("2+ results for “cake” · Sam · 2024")
+        composeRule.onNodeWithTag("photo_search_summary")
+            .assertTextEquals("2+ results for “cake” · Sam · 2024 · Videos")
         composeRule.onNodeWithText("Date · 2024").assertIsDisplayed()
         composeRule.onNodeWithTag("photo_search_clear_filters").assertIsDisplayed()
     }
@@ -265,7 +289,7 @@ class PhotoSearchScreenTest {
 
         composeRule.onNodeWithTag("photo_search_filter_PLACES").performClick()
 
-        composeRule.onNodeWithText("None of your photos have a location yet.").assertIsDisplayed()
+        composeRule.onNodeWithText("No recording locations yet.").assertIsDisplayed()
     }
 
     @Test

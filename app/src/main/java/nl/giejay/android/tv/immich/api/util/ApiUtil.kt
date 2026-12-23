@@ -36,7 +36,7 @@ object ApiUtil {
         apiKey: String? = null,
     ): String? {
         if (hostName.isBlank() || assetId.isNullOrBlank()) return null
-        val base = "${hostName.lowercase()}/api/assets/$assetId/thumbnail?size=$format&edited=$loadEdited"
+        val base = "$hostName/api/assets/$assetId/thumbnail?size=$format&edited=$loadEdited"
         return if (!apiKey.isNullOrBlank()) "$base&apiKey=$apiKey" else base
     }
 
@@ -53,15 +53,16 @@ object ApiUtil {
         apiKey: String? = null,
     ): String? {
         if (hostName.isBlank() || assetId.isNullOrBlank()) return null
-        val host = hostName.lowercase()
+        val host = hostName
         val resolvedApiKey = apiKey ?: if ((forceOriginal || type == "VIDEO") && PreferenceManager.isInitialized()) {
             PreferenceManager.get(API_KEY)
         } else {
             ""
         }
+        val query = if (resolvedApiKey.isBlank()) "" else "?apiKey=$resolvedApiKey"
         return when {
-            forceOriginal -> "$host/api/assets/$assetId/original?apiKey=$resolvedApiKey"
-            type == "VIDEO" -> "$host/api/assets/$assetId/video/playback?apiKey=$resolvedApiKey"
+            forceOriginal -> "$host/api/assets/$assetId/original$query"
+            type == "VIDEO" -> "$host/api/assets/$assetId/video/playback$query"
             else -> "$host/api/assets/$assetId/original?edited=$loadEdited"
         }
     }
@@ -78,7 +79,7 @@ object ApiUtil {
 
     fun getPersonThumbnail(hostName: String, personId: String): String? {
         if (hostName.isBlank()) return null
-        return "${hostName.lowercase()}/api/people/$personId/thumbnail"
+        return "$hostName/api/people/$personId/thumbnail"
     }
 
     suspend fun <T> executeAPICall(expectedStatus: Int, handler: suspend () -> Response<T>): Either<String, T> {
@@ -93,7 +94,7 @@ object ApiUtil {
                 else -> {
                     val bodyString: String? = res.errorBody()?.string()
                     if(bodyString?.contains("required permission: all") == true){
-                        Either.Left("API key is missing the permission \"all\". Please adapt your permissions in the Immich web interface.")
+                        Either.Left("API key is missing the permission \"all\". Check your PoolNoodle permissions.")
                     } else {
                         val parsed = parseErrorBodySafely(bodyString)
                         val baseMessage = parsed?.message?.toDisplayMessage(bodyString ?: "Unknown error") ?: (bodyString ?: "Unknown error")
@@ -103,7 +104,7 @@ object ApiUtil {
                         } else {
                             baseMessage
                         }
-                        Either.Left("Invalid status ($code) returned by Immich Server: $message")
+                        Either.Left("Invalid status ($code) returned by PoolNoodle: $message")
                     }
                 }
             }

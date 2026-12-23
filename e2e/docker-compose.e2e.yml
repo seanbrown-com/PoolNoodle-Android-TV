@@ -1,6 +1,6 @@
 # Ephemeral Immich server stack for Android TV end-to-end tests.
 # Uses tmpfs/anonymous volumes so every slot gets a clean, isolated server.
-name: immich-tv-e2e
+name: poolnoodle-tv-e2e
 
 services:
   database:

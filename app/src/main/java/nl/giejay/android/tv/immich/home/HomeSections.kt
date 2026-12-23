@@ -35,7 +35,7 @@ internal fun buildHomeSections(
     snapshot.recentAssets.take(RECENT_THUMBNAIL_COUNT).forEach { if (it.id.isNotBlank()) usedAssetIds.add(it.id) }
     snapshot.seasonalAssets.firstOrNull()?.id?.takeIf { it.isNotBlank() }?.let(usedAssetIds::add)
 
-    val pool = (snapshot.recentAssets + snapshot.randomAssets + snapshot.seasonalAssets)
+    val pool = (snapshot.recentAssets + snapshot.favoritesAssets + snapshot.seasonalAssets)
         .filter { it.id.isNotBlank() }
 
     return layout
@@ -46,9 +46,9 @@ internal fun buildHomeSections(
                 HomeSection.ALBUMS -> buildAlbumsSection(snapshot, hostName, loadEdited, usedAssetIds)
                 HomeSection.PEOPLE -> buildPeopleSection(snapshot, hostName)
                 HomeSection.RECENT -> buildRecentSection(snapshot.recentAssets, hostName, loadEdited)
-                HomeSection.RANDOM -> buildRandomSection(snapshot, usedAssetIds, hostName, loadEdited)
+                HomeSection.FAVORITES -> buildFavoritesSection(snapshot, usedAssetIds, hostName, loadEdited)
                 HomeSection.SEASONAL -> buildSeasonalSection(snapshot.seasonalAssets, hostName, loadEdited)
-                HomeSection.FOLDERS -> buildFoldersSection(snapshot, pool, usedAssetIds, hostName, loadEdited)
+                HomeSection.EVENTS -> buildEventsSection(pool, usedAssetIds, hostName, loadEdited)
                 HomeSection.SETTINGS -> buildSettingsSection(
                     snapshot = snapshot,
                     pool = pool,
@@ -65,43 +65,44 @@ internal fun buildHomeSections(
         }
 }
 
-private fun buildRandomSection(
+private fun buildFavoritesSection(
     snapshot: HomeSnapshot,
     usedAssetIds: MutableSet<String>,
     hostName: String,
     loadEdited: Boolean,
 ): HomeSectionState {
-    val asset = snapshot.randomAssets.firstOrNull { it.id !in usedAssetIds }
-        ?: snapshot.randomAssets.firstOrNull()
+    val asset = snapshot.favoritesAssets.firstOrNull { it.id !in usedAssetIds }
+        ?: snapshot.favoritesAssets.firstOrNull()
     asset?.id?.let { usedAssetIds.add(it) }
     val card = asset?.let {
         MediaCardModel(
             id = it.id,
             title = it.originalFileName.orEmpty(),
+            isVideo = it.type == "VIDEO",
             thumbnailUrl = ApiUtil.getThumbnailUrl(hostName, it.id, THUMBNAIL_FORMAT, loadEdited),
         )
     }
     return HomeSectionState(
-        sectionId = HomeSection.RANDOM.name,
-        titleRes = HomeSection.RANDOM.titleRes,
+        sectionId = HomeSection.FAVORITES.name,
+        titleRes = HomeSection.FAVORITES.titleRes,
         cards = listOfNotNull(card),
     )
 }
 
-private fun buildFoldersSection(
-    snapshot: HomeSnapshot,
+private fun buildEventsSection(
     pool: List<Asset>,
     usedAssetIds: MutableSet<String>,
     hostName: String,
     loadEdited: Boolean,
 ): HomeSectionState {
-    val folderAssetId = pool.firstOrNull { it.id !in usedAssetIds }?.id ?: pool.firstOrNull()?.id
-    folderAssetId?.let { usedAssetIds.add(it) }
+    val asset = pool.firstOrNull { it.id !in usedAssetIds } ?: pool.firstOrNull()
+    val eventAssetId = asset?.id
+    eventAssetId?.let { usedAssetIds.add(it) }
     return HomeSectionState(
-        sectionId = HomeSection.FOLDERS.name,
-        titleRes = HomeSection.FOLDERS.titleRes,
-        subtitle = snapshot.folderPaths.joinToString("\n").ifBlank { null },
-        backdropUrl = ApiUtil.getThumbnailUrl(hostName, folderAssetId, THUMBNAIL_FORMAT, loadEdited),
+        sectionId = HomeSection.EVENTS.name,
+        titleRes = HomeSection.EVENTS.titleRes,
+        backdropVideoId = asset?.takeIf { it.type == "VIDEO" }?.id,
+        backdropUrl = ApiUtil.getThumbnailUrl(hostName, eventAssetId, THUMBNAIL_FORMAT, loadEdited),
     )
 }
 
@@ -153,6 +154,7 @@ private fun buildMemoriesSection(
             val placeTitle = firstAsset.exifInfo?.city ?: memory.data.year.toString()
             MediaCardModel(
                 id = memory.id,
+                previewAssetId = firstAsset.id.takeIf { firstAsset.type == "VIDEO" },
                 title = placeTitle,
                 subtitle = memory.assets.size.toString(),
                 badge = memory.data.year.toString(),
@@ -250,18 +252,15 @@ private fun buildSeasonalSection(
         MediaCardModel(
             id = it.id,
             title = it.originalFileName.orEmpty(),
+            isVideo = it.type == "VIDEO",
             thumbnailUrl = ApiUtil.getThumbnailUrl(hostName, it.id, THUMBNAIL_FORMAT, loadEdited),
         )
     }
-    val span = seasonalSpan(assets)
     return HomeSectionState(
         sectionId = HomeSection.SEASONAL.name,
         titleRes = HomeSection.SEASONAL.titleRes,
-        titleFormatRes = span?.let { R.string.seasonal_title },
-        titleArgs = span?.let { listOf(it.month) }.orEmpty(),
+        subtitleRes = R.string.seasonal_subtitle,
         cards = listOfNotNull(card),
-        subtitleRes = span?.let { R.string.seasonal_span },
-        subtitleArgs = span?.let { listOf(it.month, it.years) }.orEmpty(),
     )
 }
 

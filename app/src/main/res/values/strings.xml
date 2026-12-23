@@ -15,7 +15,7 @@
   -->
 
 <resources>
-    <string name="app_name" translatable="false">Immich TV</string>
+    <string name="app_name" translatable="false">PoolNoodle</string>
 
     <!-- Strings for the "No Firebase" screen -->
     <string name="no_firebase_title">Firebase not configured</string>
@@ -68,7 +68,7 @@
     <string name="albums">Albums</string>
     <string name="timeline">Timeline</string>
     <string name="partners">Partners</string>
-    <string name="partners_empty">No one is sharing their library with you. Partner sharing is set up in Immich\'s web interface.</string>
+    <string name="partners_empty">No one is sharing their library with you. Partner sharing is set up in PoolNoodle\'s web interface.</string>
     <string name="this_month">This month</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
@@ -102,10 +102,10 @@
     <string name="metadata">Metadata</string>
 
     <!-- Screensaver  -->
-    <string name="screensaver_set">Set Immich as screensaver</string>
+    <string name="screensaver_set">Set PoolNoodle as screensaver</string>
     <string name="screensaver_set_select_albums_first">Please set your albums to show first!</string>
     <string name="screensaver_not_possible_title">Not possible to set screensaver</string>
-    <string name="screensaver_not_possible">Could not start screensaver for Immich because of invalid Hostname/API key</string>
+    <string name="screensaver_not_possible">Could not start screensaver for PoolNoodle because of invalid Hostname/API key</string>
     <string name="close">Close</string>
     <string name="interval">Interval</string>
     <string name="screensaver_interval_desc">Interval of the screensaver</string>
@@ -125,10 +125,10 @@
     <string name="slide_new_asset_in_desc">Slide the new asset in when transitioning</string>
     <string name="set_albums_screensaver">Set albums to show in screensaver</string>
     <string name="set_albums_screensaver_desc">Set albums to show in screensaver</string>
-    <string name="set_albums_screensaver_error">Set the Immich albums to show in the screensaver settings</string>
+    <string name="set_albums_screensaver_error">Set the PoolNoodle albums to show in the screensaver settings</string>
     <string name="set_people_screensaver">Set people to show in screensaver</string>
     <string name="set_people_screensaver_desc">Set people to show in screensaver</string>
-    <string name="set_people_screensaver_error">Set the Immich people to show in the screensaver settings</string>
+    <string name="set_people_screensaver_error">Set the PoolNoodle people to show in the screensaver settings</string>
     <string name="customize_metadata">Customize metadata</string>
     <string name="configure_metadata_screensaver">Configure what to show in screensaver</string>
     <string name="screensaver_uses_slider_overlay">Use slideshow overlay</string>
@@ -244,25 +244,25 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">Sign in by API key</string>
-    <string name="auth_sign_in_by_api_key_desc">Login to your Immich instance by entering your API key.</string>
+    <string name="auth_sign_in_by_api_key_desc">Login to your PoolNoodle instance by entering your API key.</string>
     <string name="auth_sign_in_by_phone">Sign in by phone</string>
-    <string name="auth_sign_in_by_phone_desc">Login to your Immich instance by scanning a QR code with your phone. Note: this only works if your Immich server is accessible from the internet (not for local/private IP addresses).</string>
+    <string name="auth_sign_in_by_phone_desc">Login to your PoolNoodle instance by scanning a QR code with your phone. Note: this only works if your PoolNoodle server is accessible from the internet (not for local/private IP addresses).</string>
     <string name="auth_demo_mode">Demo mode</string>
-    <string name="auth_demo_mode_desc">Login to a demo Immich instance.</string>
+    <string name="auth_demo_mode_desc">Login to a demo PoolNoodle instance.</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">Login to your Immich server or try a demo.</string>
+    <string name="login_immich_description">Login to your PoolNoodle server or try a demo.</string>
     <string name="server_url_hint">Server URL (http[s]://…)</string>
     <string name="disable_ssl_verification">Disable SSL verification</string>
     <string name="disable_ssl_verification_desc">Only use this when you have issues with self-signed certificates!</string>
     <string name="debug_mode">Debug mode</string>
-    <string name="debug_mode_desc">Enable this if you are experiencing issues with getting the Immich data.</string>
+    <string name="debug_mode_desc">Enable this if you are experiencing issues with getting the PoolNoodle data.</string>
     <string name="submit">Submit</string>
     <string name="enter_server_url">Please enter a server URL (https://…)</string>
     <string name="enter_api_key">Please enter an API key, if you did enter it, try to highlight it again and press enter/OK, not back (sorry).</string>
     <string name="enter_valid_server_url">Please enter a valid server URL (https://…)</string>
     <string name="server_check_in_progress">Checking the server…</string>
-    <string name="server_check_not_immich">This address answered, but not as an Immich server. Use the server address without a path, for example https://immich.example.org</string>
+    <string name="server_check_not_immich">This address answered, but not as a PoolNoodle server. Use the server address without a path, for example https://poolnoodle.example.org</string>
     <string name="server_check_http_error">The server answered /api/server/ping with error %1$d. Check the address and your reverse proxy.</string>
     <string name="server_check_unreachable">Could not reach the server. Check the address, your network and the SSL verification setting.</string>
 
@@ -272,7 +272,7 @@
     <string name="invalid_server_url_or_api_key">Invalid Server URL or API key, try scanning again!</string>
     <string name="could_not_fetch_qr">Could not fetch QR code: %1$s</string>
     <string name="could_not_fetch_qr_short">Could not fetch QR code</string>
-    <string name="could_not_load_assets">Could not load assets from Immich</string>
+    <string name="could_not_load_assets">Could not load assets from PoolNoodle</string>
 
     <!-- Albums ordering -->
     <string name="albums_order_asset_count">Asset count</string>
@@ -345,7 +345,7 @@
     <string name="theme_ambient">Ambient</string>
     <string name="theme_gallery">Gallery</string>
     <string name="accent_lime">Lime</string>
-    <string name="accent_indigo">Immich Blue</string>
+    <string name="accent_indigo">PoolNoodle Blue</string>
     <string name="accent_ocean">Ocean</string>
     <string name="accent_emerald">Emerald</string>
     <string name="accent_amber">Amber</string>
@@ -354,7 +354,7 @@
     <string name="accent_white">White</string>
 
     <!-- Shell, Home & Appearance -->
-    <string name="home_overview">Home</string>
+    <string name="home_overview">Tonight</string>
     <string name="greeting_tonight">Tonight</string>
     <string name="hero_play">Play</string>
     <string name="memories">Memories</string>
@@ -393,7 +393,7 @@
         <item quantity="other">%d subfolders</item>
     </plurals>
     <string name="screensaver_status_idle">Starts after idle · %1$ds interval</string>
-    <string name="seasonal_subtitle">Photos from this time of year</string>
+    <string name="seasonal_subtitle">Videos within 30 days of today, across all years</string>
     <string name="appearance">Appearance</string>
     <string name="appearance_desc">Theme, accent color, navigation bar, and home sections</string>
     <string name="appearance_theme">Theme</string>
@@ -512,7 +512,7 @@
     <string name="search_file_name">File name</string>
     <string name="search_description">Description</string>
     <string name="search_folder">Folder</string>
-    <string name="search_ocr">Text in photo</string>
+    <string name="search_ocr">Text on Screen</string>
     <string name="search_all_media">All media</string>
     <string name="search_videos">Videos</string>
     <string name="search_media">Media</string>
@@ -527,16 +527,16 @@
     <string name="search_key_ok">OK</string>
     <string name="search_press_ok_to_type">to type</string>
     <string name="search_mode_selected">Selected</string>
-    <string name="search_mode_context_desc">Smart search. Describe what is in the photo.</string>
+    <string name="search_mode_context_desc">Smart search. Describe what is in the video.</string>
     <string name="search_mode_file_name_desc">Part of a name, like IMG_2041 or .mp4</string>
     <string name="search_mode_folder_desc">Part of a path, like Holiday/2023</string>
-    <string name="search_mode_description_desc">Captions you added in Immich</string>
-    <string name="search_mode_ocr_desc">Words found in the picture: signs, tickets, letters</string>
-    <string name="search_hint_context">Describe a photo, e.g. “dog on the beach”</string>
+    <string name="search_mode_description_desc">Words in the video description</string>
+    <string name="search_mode_ocr_desc">Words visible on signs, screens or documents</string>
+    <string name="search_hint_context">Describe a video, e.g. “dog on the beach”</string>
     <string name="search_hint_file_name">Part of a file name, e.g. IMG_2041</string>
     <string name="search_hint_folder">Part of a folder path, e.g. Holiday/2023</string>
-    <string name="search_hint_description">Words from a caption, e.g. birthday</string>
-    <string name="search_hint_ocr">Text in the picture, e.g. boarding pass</string>
+    <string name="search_hint_description">Words from a description, e.g. birthday</string>
+    <string name="search_hint_ocr">Visible text, e.g. boarding pass</string>
     <string name="search_people_more">%1$s +%2$d</string>
     <string name="search_results_for">%1$s for “%2$s”</string>
     <plurals name="search_result_count">
@@ -550,7 +550,7 @@
     </plurals>
     <string name="search_people_subtitle">Pick one or more. Results update behind this panel.</string>
     <string name="search_date_subtitle">Pick from the lists. No typing needed.</string>
-    <string name="search_places_subtitle">Cities you took photos in. Pick a country to see only its cities.</string>
+    <string name="search_places_subtitle">Cities you recorded in. Pick a country to see only its cities.</string>
     <string name="search_media_subtitle">Show photos, videos or both.</string>
     <string name="search_date_today">Today</string>
     <string name="search_date_quick_picks">Quick picks</string>
@@ -558,8 +558,8 @@
     <string name="search_date_month_optional">Month (optional)</string>
     <string name="search_date_whole_year_hint">Whole of %1$d. Choose a month to narrow it down.</string>
     <string name="search_date_month_hint">Choose the same month again for the whole year.</string>
-    <string name="search_suggestions_title">Try describing a photo</string>
-    <string name="search_suggestions_subtitle">Smart search understands what is in your photos, not only their names.</string>
+    <string name="search_suggestions_title">Try describing a video</string>
+    <string name="search_suggestions_subtitle">Find videos by describing a scene, an activity or a place.</string>
     <string-array name="search_suggestions">
         <item>sunset at the beach</item>
         <item>kids playing in snow</item>
@@ -578,7 +578,7 @@
         <item quantity="other">%1$s · %2$d photos</item>
     </plurals>
     <string name="search_places_loading">Loading places…</string>
-    <string name="search_places_none">None of your photos have a location yet.</string>
+    <string name="search_places_none">No recording locations yet.</string>
     <string name="search_invalid_date">Enter a valid date range (YYYY-MM-DD).</string>
     <string name="search_loading">Searching…</string>
     <string name="search_no_results">No matching photos or videos.</string>
@@ -589,7 +589,7 @@
         <item quantity="other">%1$s photos</item>
     </plurals>
     <string name="people_unnamed_tile_title">Unnamed</string>
-    <string name="people_unnamed_tile_subtitle">%1$d faces · name them in Immich</string>
+    <string name="people_unnamed_tile_subtitle">%1$d faces · name them in PoolNoodle</string>
     <string name="asset_badge_video">Video</string>
     <string name="asset_badge_favorite">Favorite</string>
     <string name="settings_layout_and_overlay">Layout &amp; overlay</string>
@@ -628,7 +628,7 @@
     <string name="transition_fade">Fade</string>
     <string name="transition_slide">Slide</string>
     <string name="transition_ken_burns">Ken Burns</string>
-    <string name="timeline_empty">No photos on your timeline yet</string>
+    <string name="timeline_empty">No videos on your timeline yet</string>
     <string name="timeline_error_title">Could not load timeline</string>
     <string name="details_title">Details</string>
     <string name="details_paused">Paused</string>
@@ -644,4 +644,60 @@
     <string name="details_more_of_person">More of %1$s</string>
     <string name="details_loading">Loading photo details…</string>
     <string name="details_error">Could not load photo details</string>
+    <string name="poolnoodle_name" translatable="false">PoolNoodle</string>
+    <string name="login_hint">Use your PoolNoodle account</string>
+    <string name="login_connected">Signed in on this TV</string>
+    <string name="login_other">Other sign-in options</string>
+    <string name="login_required">Enter your email and password.</string>
+    <string name="login_rejected">Check your email and password, and make sure password login is enabled.</string>
+    <string name="login_limit">Too many attempts. Try again later.</string>
+    <string name="login_response">Check the server address. The server did not return a session.</string>
+    <string name="login_storage">Unable to protect this session on your TV. Sign-in cancelled.</string>
+    <string name="login_network">Could not connect. Check the server address and network.</string>
+    <string name="login_busy">Signing in…</string>
+    <string name="login_remember">This TV will remember your session until you sign out or it expires.</string>
+    <string name="login_http">HTTP is unencrypted. Use only on a trusted local network.</string>
+    <string name="login_expired">Session expired. Please sign in again.</string>
+    <string name="video_back">Back</string>
+    <string name="video_speech">Spoken Word</string>
+    <string name="video_words">Word Cloud</string>
+    <string name="video_tags">Tag Cloud</string>
+    <string name="video_favorites">Favorites</string>
+    <string name="video_events">Events</string>
+    <string name="video_birthdays">Birthdays</string>
+    <string name="video_holidays">Holidays</string>
+    <string name="video_concerts">Concerts</string>
+    <string name="video_recitals">Recitals</string>
+    <string name="video_event_hint">Birthdays, holidays, concerts and recitals</string>
+    <string name="video_all">All dates</string>
+    <string name="video_empty">No matching videos</string>
+    <string name="video_search">Search</string>
+    <string name="video_more">Load more</string>
+    <string name="video_play">Play all</string>
+    <string name="video_shuffle">Shuffle all</string>
+    <string name="video_loading">Loading…</string>
+    <string name="video_unavailable">Could not load this view. Check the server and your account.</string>
+    <string name="video_index_login">Sign in with email and password to use indexed Home videos.</string>
+    <string name="speech_description">Find dialogue in video subtitles</string>
+    <string name="speech_hint">Enter words you heard</string>
+    <string name="video_map">Map</string>
+    <string name="map_no_locations">No videos with a recorded location.</string>
+    <string name="map_unavailable">Map background unavailable</string>
+    <string name="map_groups">◀  ▶    Change group</string>
+    <string name="map_zoom">▲  Zoom out  ·  ▼  Zoom in</string>
+    <string name="map_select">OK  Open videos  ·  Back  Menu</string>
+    <string name="map_location">%1$s · %2$d videos</string>
+    <string name="map_group">Group %1$d of %2$d</string>
+    <string name="recording_title">Home videos</string>
+    <string name="recording_summary">%1$d videos · %2$d recording days</string>
+    <string name="recording_date">%1$s · %2$d videos</string>
+    <string name="recording_all">All</string>
+    <string name="recording_clear">Clear</string>
+    <string name="recording_previous">Previous</string>
+    <string name="recording_next">Next</string>
+    <string name="recording_year">Year</string>
+    <string name="hide_video_title">Hide this video?</string>
+    <string name="hide_video_message">You can restore it from Archive in the web app. The original file stays on your server.</string>
+    <string name="hide_video_confirm">Hide</string>
+    <string name="hide_video_failed">Could not hide this video. Check your connection and editing permissions.</string>
 </resources>

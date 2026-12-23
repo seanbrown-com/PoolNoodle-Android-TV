@@ -52,7 +52,7 @@
     <string name="albums">Alben</string>
     <string name="timeline">Zeitleiste</string>
     <string name="partners">Partner</string>
-    <string name="partners_empty">Niemand teilt seine Bibliothek mit dir. Die Partnerfreigabe richtest du in der Immich-Weboberfläche ein.</string>
+    <string name="partners_empty">Niemand teilt seine Bibliothek mit dir. Die Partnerfreigabe richtest du in der PoolNoodle-Weboberfläche ein.</string>
     <string name="this_month">Diesen Monat</string>
     <string name="today">Heute</string>
     <string name="yesterday">Gestern</string>
@@ -86,10 +86,10 @@
     <string name="metadata">Bildinfos</string>
 
     <!-- Screensaver  -->
-    <string name="screensaver_set">Immich als Bildschirmschoner einstellen</string>
+    <string name="screensaver_set">PoolNoodle als Bildschirmschoner einstellen</string>
     <string name="screensaver_set_select_albums_first">Bitte zuerst die Alben auswählen, die gezeigt werden sollen!</string>
     <string name="screensaver_not_possible_title">Bildschirmschoner nicht möglich</string>
-    <string name="screensaver_not_possible">Der Immich-Bildschirmschoner startet nicht, weil Server-Adresse oder API-Schlüssel ungültig sind</string>
+    <string name="screensaver_not_possible">Der PoolNoodle-Bildschirmschoner startet nicht, weil Server-Adresse oder API-Schlüssel ungültig sind</string>
     <string name="close">Schließen</string>
     <string name="interval">Intervall</string>
     <string name="screensaver_interval_desc">Wie lange jedes Bild im Bildschirmschoner steht</string>
@@ -109,10 +109,10 @@
     <string name="slide_new_asset_in_desc">Beim Wechsel das neue Bild hereinschieben</string>
     <string name="set_albums_screensaver">Alben für den Bildschirmschoner</string>
     <string name="set_albums_screensaver_desc">Alben auswählen, die der Bildschirmschoner zeigt</string>
-    <string name="set_albums_screensaver_error">Bitte in den Bildschirmschoner-Einstellungen die Immich-Alben auswählen</string>
+    <string name="set_albums_screensaver_error">Bitte in den Bildschirmschoner-Einstellungen die PoolNoodle-Alben auswählen</string>
     <string name="set_people_screensaver">Personen für den Bildschirmschoner</string>
     <string name="set_people_screensaver_desc">Personen auswählen, die der Bildschirmschoner zeigt</string>
-    <string name="set_people_screensaver_error">Bitte in den Bildschirmschoner-Einstellungen die Immich-Personen auswählen</string>
+    <string name="set_people_screensaver_error">Bitte in den Bildschirmschoner-Einstellungen die PoolNoodle-Personen auswählen</string>
     <string name="customize_metadata">Bildinfos anpassen</string>
     <string name="configure_metadata_screensaver">Festlegen, was der Bildschirmschoner anzeigt</string>
     <string name="include_videos">Videos einbeziehen</string>
@@ -217,19 +217,19 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">Mit API-Schlüssel anmelden</string>
-    <string name="auth_sign_in_by_api_key_desc">Mit deinem API-Schlüssel bei deinem Immich-Server anmelden.</string>
+    <string name="auth_sign_in_by_api_key_desc">Mit deinem API-Schlüssel bei deinem PoolNoodle-Server anmelden.</string>
     <string name="auth_sign_in_by_phone">Mit dem Handy anmelden</string>
-    <string name="auth_sign_in_by_phone_desc">Durch Scannen eines QR-Codes mit dem Handy anmelden. Achtung: Das geht nur, wenn dein Immich-Server aus dem Internet erreichbar ist, nicht bei lokalen Adressen im Heimnetz.</string>
+    <string name="auth_sign_in_by_phone_desc">Durch Scannen eines QR-Codes mit dem Handy anmelden. Achtung: Das geht nur, wenn dein PoolNoodle-Server aus dem Internet erreichbar ist, nicht bei lokalen Adressen im Heimnetz.</string>
     <string name="auth_demo_mode">Demo</string>
-    <string name="auth_demo_mode_desc">Bei einem Immich-Demoserver anmelden.</string>
+    <string name="auth_demo_mode_desc">Bei einem PoolNoodle-Demoserver anmelden.</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">Bei deinem Immich-Server anmelden oder die Demo ausprobieren.</string>
+    <string name="login_immich_description">Bei deinem PoolNoodle-Server anmelden oder die Demo ausprobieren.</string>
     <string name="server_url_hint">Server-Adresse (http[s]://…)</string>
     <string name="disable_ssl_verification">SSL-Prüfung abschalten</string>
     <string name="disable_ssl_verification_desc">Nur nutzen, wenn es Probleme mit selbst signierten Zertifikaten gibt!</string>
     <string name="debug_mode">Fehlersuche</string>
-    <string name="debug_mode_desc">Einschalten, wenn die Immich-Daten nicht geladen werden.</string>
+    <string name="debug_mode_desc">Einschalten, wenn die PoolNoodle-Daten nicht geladen werden.</string>
     <string name="submit">Absenden</string>
     <string name="enter_server_url">Bitte eine Server-Adresse eingeben (https://…)</string>
     <string name="enter_api_key">Bitte einen API-Schlüssel eingeben. Falls du ihn schon eingegeben hast: Feld noch einmal markieren und OK drücken, nicht Zurück.</string>
@@ -241,7 +241,7 @@
     <string name="invalid_server_url_or_api_key">Server-Adresse oder API-Schlüssel ungültig, bitte noch einmal scannen!</string>
     <string name="could_not_fetch_qr">QR-Code konnte nicht geladen werden: %1$s</string>
     <string name="could_not_fetch_qr_short">QR-Code konnte nicht geladen werden</string>
-    <string name="could_not_load_assets">Bilder konnten nicht von Immich geladen werden</string>
+    <string name="could_not_load_assets">Bilder konnten nicht von PoolNoodle geladen werden</string>
 
     <!-- Albums ordering -->
     <string name="albums_order_asset_count">Anzahl der Bilder</string>
@@ -315,7 +315,7 @@
     <string name="image_cache_size">Größe des Bildcaches</string>
     <string name="image_cache_size_desc">Maximaler Speicherplatz für heruntergeladene Fotos auf diesem Gerät. Gilt beim nächsten vollständigen Start der App (App ganz beenden oder Fernseher neu starten); beim Verkleinern wird der Cache dabei geleert. Standard: 250 MB.</string>
     <string name="server_check_in_progress">Server wird geprüft…</string>
-    <string name="server_check_not_immich">Diese Adresse hat geantwortet, aber nicht als Immich-Server. Verwende die Serveradresse ohne Pfad, zum Beispiel https://immich.example.org</string>
+    <string name="server_check_not_immich">Diese Adresse hat geantwortet, aber nicht als PoolNoodle-Server. Verwende die Serveradresse ohne Pfad, zum Beispiel https://immich.example.org</string>
     <string name="server_check_http_error">Der Server hat auf /api/server/ping mit Fehler %1$d geantwortet. Prüfe die Adresse und deinen Reverse-Proxy.</string>
     <string name="server_check_unreachable">Der Server ist nicht erreichbar. Prüfe die Adresse, dein Netzwerk und die Einstellung zur SSL-Überprüfung.</string>
 </resources>

@@ -45,6 +45,28 @@ data object API_KEY : StringPref(
     override fun toPrefValue(value: String): String = ApiKeyCipher.encrypt(value)
 }
 
+/** Session credentials never enter API key fields, launcher links or plaintext fallback storage. */
+data object SESSION_TOKEN : StringPref("", R.string.sign_in, R.string.sign_in) {
+    override fun key(): String = "poolNoodleSession"
+
+    override fun getValue(sharedPreferences: SharedPreferences): String =
+        fromPrefValue(super.getValue(sharedPreferences))
+
+    override fun fromPrefValue(prefValue: String): String =
+        if (ApiKeyCipher.isEncrypted(prefValue)) ApiKeyCipher.decryptOrAdoptLegacy(prefValue) else ""
+
+    override fun toPrefValue(value: String): String {
+        if (value.isEmpty()) return ""
+        return ApiKeyCipher.encrypt(value).takeIf(ApiKeyCipher::isEncrypted) ?: throw SessionStorageException()
+    }
+
+    override fun save(sharedPreferences: SharedPreferences, value: String) {
+        super.save(sharedPreferences, toPrefValue(value))
+    }
+}
+
+class SessionStorageException : IllegalStateException("Android Keystore unavailable")
+
 data object HOST_NAME : StringPref(
     defaultValue = "",
     titleRes = R.string.server_url_text,

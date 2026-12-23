@@ -36,6 +36,7 @@ private data class OverlayDisplayState(
     val currentItemType: SliderItemType? = null,
     // Enables the top shadow scrim only when TOP_LEFT or TOP_RIGHT actually rendered content.
     val hasTopContent: Boolean = false,
+    val controlsVisible: Boolean = false,
 )
 
 /**
@@ -192,6 +193,7 @@ class OverlayViewPlugin : SliderViewPlugin, SliderControllerPlugin {
         applyDisplayState(
             displayState.copy(
                 config = config,
+                controlsVisible = isVisible,
                 isPausedOrControllerVisible = isVisible || !controller.slideShowPlaying,
             ),
         )
@@ -239,11 +241,13 @@ class OverlayViewPlugin : SliderViewPlugin, SliderControllerPlugin {
     private fun shouldShowContainer(
         config: MediaSliderConfiguration,
         state: OverlayDisplayState,
-    ): Boolean = when (config.overlay.visibility) {
+    ): Boolean = when {
+        config.videoQueue != null && !state.controlsVisible -> false
         // Keep the full-screen overlay layer GONE when zero fields are configured even in ALWAYS/ON_PAUSE.
-        OverlayVisibility.ALWAYS -> config.overlay.hasAnyFields
-        OverlayVisibility.ON_PAUSE -> config.overlay.hasAnyFields && state.isPausedOrControllerVisible
-        OverlayVisibility.NEVER -> false
+        config.overlay.visibility == OverlayVisibility.ALWAYS -> config.overlay.hasAnyFields
+        config.overlay.visibility == OverlayVisibility.ON_PAUSE ->
+            config.overlay.hasAnyFields && state.isPausedOrControllerVisible
+        else -> false
     }
 
     private fun updateScrims(

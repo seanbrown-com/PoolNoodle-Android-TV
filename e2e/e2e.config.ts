@@ -24,7 +24,7 @@ export default defineConfig({
       inputMode: 'dpad',
       appPackage: 'nl.giejay.android.tv.immich.debug',
       appActivity: 'nl.giejay.android.tv.immich.MainActivity',
-      apk: () => findNewestApk(APK_DIR, /^ImmichTV-.*\.apk$/, 'ImmichTV-debug.apk'),
+      apk: () => findNewestApk(APK_DIR, /^PoolNoodle-TV-.*\.apk$/, 'PoolNoodle-TV-debug.apk'),
       build: {
         command: gradleWrapper,
         args: ['assembleDebug'],
@@ -34,7 +34,7 @@ export default defineConfig({
   },
   stack: {
     composeFile: './docker-compose.e2e.yml',
-    projectName: 'immich-tv-e2e',
+    projectName: 'poolnoodle-tv-e2e',
     buildBeforeSlots: false,
     ports: {
       immich: {

@@ -1,6 +1,7 @@
 package nl.giejay.android.tv.immich.ui.theme.bento
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,21 +13,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.home.HomeSection
 import nl.giejay.android.tv.immich.ui.components.BentoSwitch
 import nl.giejay.android.tv.immich.ui.components.ImmichAsyncImage
+import nl.giejay.android.tv.immich.ui.components.TilePreview
 import nl.giejay.android.tv.immich.ui.components.tvSelectable
 import nl.giejay.android.tv.immich.ui.theme.HomeSectionState
 import nl.giejay.android.tv.immich.ui.theme.ImmichTheme
@@ -37,7 +38,6 @@ private const val RECENT_THUMB_HEIGHT_DP = 52
 private const val RECENT_THUMBS_MAX = 3
 private const val ALBUM_COUNT_SP = 44
 private const val DEFAULT_SCREENSAVER_SEC = 10
-private const val PATH_TEXT_ALPHA = 0.78f
 private const val BACKDROP_SCRIM_TOP_ALPHA = 0.55f
 private const val BACKDROP_SCRIM_BOTTOM_ALPHA = 0.82f
 
@@ -85,6 +85,7 @@ internal fun BentoRecentTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val colors = ImmichTheme.colors
     val spacing = ImmichTheme.spacing
     val recentCount = section.subtitle?.toIntOrNull() ?: section.cards.size
@@ -93,7 +94,7 @@ internal fun BentoRecentTile(
     Column(
         modifier = modifier
             .testTag("bento_tile_${HomeSection.RECENT.name}")
-            .tvSelectable(shape = ImmichTheme.shapes.tile, onClick = onClick)
+            .tvSelectable(shape = ImmichTheme.shapes.tile, interactions = interactions, onClick = onClick)
             .background(colors.surface)
             .padding(spacing.md),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -119,56 +120,35 @@ internal fun BentoRecentTile(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-            thumbs.forEach { card ->
-                ImmichAsyncImage(
-                    url = card.thumbnailUrl,
-                    contentDescription = card.title,
-                    fallbackLabel = card.title,
-                    modifier = Modifier
-                        .size(RECENT_THUMB_WIDTH_DP.dp, RECENT_THUMB_HEIGHT_DP.dp)
+            thumbs.forEachIndexed { index, card ->
+                Box(
+                    Modifier.size(RECENT_THUMB_WIDTH_DP.dp, RECENT_THUMB_HEIGHT_DP.dp)
                         .clip(ImmichTheme.shapes.thumbnail),
-                )
+                ) {
+                    ImmichAsyncImage(card.thumbnailUrl, card.title, Modifier.fillMaxSize())
+                    if (index == 0) card.previewAssetId?.let { TilePreview(it, interactions) }
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun BentoFoldersTile(
+internal fun BentoEventsTile(
     section: HomeSectionState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ImmichTheme.colors
-    val spacing = ImmichTheme.spacing
-    val paths = section.subtitle?.lines()?.filter { it.isNotBlank() }.orEmpty()
-
     BentoTileContainer(
-        testTag = "bento_tile_${HomeSection.FOLDERS.name}",
+        testTag = "bento_tile_${HomeSection.EVENTS.name}",
+        previewAssetId = section.backdropVideoId,
         backdropUrl = section.backdropUrl,
         onClick = onClick,
         modifier = modifier,
     ) {
-        Text(text = stringResource(R.string.folders), style = ImmichTheme.typography.title, color = colors.onSurface)
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            if (paths.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.folders_empty_hint),
-                    style = ImmichTheme.typography.caption,
-                    color = colors.muted,
-                )
-            } else {
-                paths.take(RECENT_THUMBS_MAX).forEach { path ->
-                    Text(
-                        text = path,
-                        style = ImmichTheme.typography.caption.copy(fontFamily = FontFamily.Monospace),
-                        color = colors.onSurface.copy(alpha = PATH_TEXT_ALPHA),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        Text(stringResource(R.string.video_events), style = ImmichTheme.typography.title, color = colors.onSurface)
+        Text(stringResource(R.string.video_event_hint), style = ImmichTheme.typography.caption, color = colors.muted)
     }
 }
 
@@ -231,8 +211,10 @@ private fun BentoTileContainer(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
+    previewAssetId: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val colors = ImmichTheme.colors
     val spacing = ImmichTheme.spacing
 
@@ -243,6 +225,7 @@ private fun BentoTileContainer(
                 shape = ImmichTheme.shapes.tile,
                 onClick = onClick,
                 onLongClick = onLongClick,
+                interactions = interactions,
             )
             .background(colors.surface),
     ) {
@@ -252,6 +235,7 @@ private fun BentoTileContainer(
                 contentDescription = null,
                 modifier = Modifier.matchParentSize(),
             )
+            previewAssetId?.let { TilePreview(it, interactions) }
             Box(
                 modifier = Modifier
                     .matchParentSize()

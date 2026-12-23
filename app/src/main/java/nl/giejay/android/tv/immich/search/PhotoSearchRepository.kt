@@ -23,7 +23,13 @@ class ImmichPhotoSearchRepository @Inject constructor(
     private val client: Provider<ApiClient>,
 ) : PhotoSearchRepository {
     override suspend fun findPhotos(request: PhotoSearchRequest): Either<String, SearchAssetResponseDto> =
-        client.get().searchPhotos(request).map { it.assets }
+        with(client.get()) {
+            when {
+                request.spoken != null -> spokenResults(request)
+                request.query != null && hasSession && request.type == "VIDEO" -> anythingResults(request)
+                else -> searchPhotos(request).map { it.assets }
+            }
+        }
 
     override suspend fun listPeople(): Either<String, List<Person>> = client.get().listPeople()
 

@@ -48,6 +48,8 @@ class HomeSliderLauncher(
         hideMediaCount: Boolean = timelineView,
         loadMoreAssets: (suspend () -> Pair<List<Asset>, Boolean>)? = null,
         onAssetSelected: (assetId: String) -> Unit = {},
+        onAssetHidden: (String) -> Unit = {},
+        shuffle: Boolean = false,
     ) {
         if (assets.isEmpty()) return
         val options = SliderMappingOptions(
@@ -59,13 +61,15 @@ class HomeSliderLauncher(
         )
 
         // Find the index of the requested start asset within the full list.
-        val rawStartIndex = startAssetId?.let { id ->
+        val rawStartIndex = if (shuffle) assets.indices.random() else startAssetId?.let { id ->
             assets.indexOfFirst { it.id == id }.coerceAtLeast(0)
         } ?: 0
 
         // If the asset list exceeds INITIAL_SLIDER_BATCH_SIZE, window the initial items around
         // rawStartIndex instead of mapping all 10,000+ items at once.
-        val (initialSlice, startInSlice, initialNextOffset) = if (assets.size > INITIAL_SLIDER_BATCH_SIZE) {
+        // Keep all loaded video results eligible for Shuffle, even before the selected row.
+        val windowed = assets.size > INITIAL_SLIDER_BATCH_SIZE && assets.any { it.type != "VIDEO" }
+        val (initialSlice, startInSlice, initialNextOffset) = if (windowed) {
             val startIndex = (rawStartIndex - PREVIOUS_ITEMS_PREFETCH).coerceAtLeast(0)
             val rawEnd = (startIndex + INITIAL_SLIDER_BATCH_SIZE).coerceAtMost(assets.size)
             val endIndex = alignChunkEndForPortraits(assets, startIndex, rawEnd, options.mergePortrait)
@@ -98,6 +102,9 @@ class HomeSliderLauncher(
             items = sliderItems,
             startPosition = startPosition,
             hideMediaCount = hideMediaCount,
+            autoplay = startAssetId == null,
+            shuffle = shuffle,
+            onAssetHidden = onAssetHidden,
             loadMore = windowedLoadMoreItems(
                 assets = assets,
                 initialOffset = initialNextOffset,

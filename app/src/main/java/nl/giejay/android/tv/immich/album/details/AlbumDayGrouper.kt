@@ -18,6 +18,10 @@ data class AssetGridItem(
     val isVideo: Boolean = false,
     val isFavorite: Boolean = false,
     val contentDescription: String = "",
+    val duration: String? = null,
+    val filename: String? = null,
+    val date: String? = null,
+    val excerpt: String? = null,
 )
 
 @Immutable
@@ -44,7 +48,7 @@ object AlbumDayGrouper {
                 key = "all",
                 dateLabel = "",
                 placeLabel = null,
-                items = assets.map { it.toGridItem(thumbnailUrlFor) },
+                items = assets.map { it.gridItem(thumbnailUrlFor(it)) },
             ),
         )
         else -> {
@@ -58,7 +62,7 @@ object AlbumDayGrouper {
                     key = day?.toString() ?: "undated",
                     dateLabel = day?.let { formatDayHeader(it, currentYear, locale) }.orEmpty(),
                     placeLabel = mostCommonPlace(dayAssets),
-                    items = dayAssets.map { it.toGridItem(thumbnailUrlFor) },
+                    items = dayAssets.map { it.gridItem(thumbnailUrlFor(it)) },
                 )
             }
         }
@@ -117,13 +121,22 @@ object AlbumDayGrouper {
 
     private fun Date.toLocalDate(zoneId: ZoneId): LocalDate =
         Instant.ofEpochMilli(time).atZone(zoneId).toLocalDate()
-
-    private fun Asset.toGridItem(thumbnailUrlFor: (Asset) -> String?): AssetGridItem =
-        AssetGridItem(
-            id = id,
-            thumbnailUrl = thumbnailUrlFor(this),
-            isVideo = type.equals(VIDEO_TYPE, ignoreCase = true),
-            isFavorite = isFavorite,
-            contentDescription = exifInfo?.description ?: originalFileName ?: id,
-        )
 }
+
+internal fun Asset.gridItem(
+    thumbnailUrl: String?,
+    title: String? = null,
+    excerpt: String? = speechExcerpt,
+) = AssetGridItem(
+    id = id,
+    thumbnailUrl = thumbnailUrl,
+    isVideo = type.equals(VIDEO_TYPE, ignoreCase = true),
+    isFavorite = isFavorite,
+    contentDescription = title?.takeIf { it.isNotBlank() }
+        ?: exifInfo?.description?.takeIf { it.isNotBlank() } ?: originalFileName.orEmpty(),
+    duration = duration,
+    filename = originalFileName,
+    date = localDateTime?.substringBefore('T') ?: (exifInfo?.dateTimeOriginal ?: fileCreatedAt)
+        ?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDate()?.toString(),
+    excerpt = excerpt,
+)

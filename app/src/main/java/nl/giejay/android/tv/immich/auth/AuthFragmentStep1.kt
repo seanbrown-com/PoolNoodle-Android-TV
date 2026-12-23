@@ -29,7 +29,7 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
 
     override fun onCreateGuidance(savedInstanceState: Bundle?): GuidanceStylist.Guidance {
         val icon: Drawable =
-            requireContext().getDrawable(R.drawable.icon)!!
+            requireContext().getDrawable(R.drawable.poolnoodle)!!
         return GuidanceStylist.Guidance(
             getString(R.string.app_name) + " (${BuildConfig.VERSION_NAME})",
             getString(R.string.login_immich_description),
@@ -84,13 +84,16 @@ class AuthFragmentStep1 : GuidedStepSupportFragment() {
                 PreferenceManager.save(SCREENSAVER_PEOPLE, emptySet())
                 PreferenceManager.save(API_KEY, requireContext().resources.getString(R.string.api_key))
                 PreferenceManager.save(HOST_NAME, hostName)
-                navController.navigate(AuthFragmentStep1Directions.actionGlobalHomeFragment(), NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build())
+                navController.navigate(
+                    AuthFragmentStep1Directions.actionGlobalHomeFragment(),
+                    NavOptions.Builder().setPopUpTo(R.id.nav_graph, false).build(),
+                )
             } else if (SELECTED_OPTION == ACTION_SIGN_IN) {
                 if (PreferenceManager.hostName == hostName) {
                     // remove demo instance api key
                     PreferenceManager.removeApiSettings()
                 }
-                if (navController.currentDestination?.id == R.id.authFragment) {
+                if (navController.currentDestination?.id == R.id.legacyAuthFragment) {
                     Timber.i("Navigating to step 2")
                     //https://stackoverflow.com/questions/51060762/illegalargumentexception-navigation-destination-xxx-is-unknown-to-this-navcontr
                     navController.navigate(AuthFragmentStep1Directions.actionAuthToAuth2())

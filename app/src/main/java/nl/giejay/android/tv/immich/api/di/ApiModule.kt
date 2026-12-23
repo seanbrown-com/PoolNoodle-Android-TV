@@ -12,6 +12,7 @@ import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.DEBUG_MODE
 import nl.giejay.android.tv.immich.shared.prefs.DISABLE_SSL_VERIFICATION
+import nl.giejay.android.tv.immich.shared.prefs.SESSION_TOKEN
 import javax.inject.Singleton
 
 @Module
@@ -28,6 +29,7 @@ object ApiModule {
             ApiClientConfig(
                 hostName = preferences.hostName,
                 apiKey = preferences.get(API_KEY),
+                sessionToken = preferences.get(SESSION_TOKEN),
                 disableSslVerification = preferences.get(DISABLE_SSL_VERIFICATION),
                 debugMode = preferences.get(DEBUG_MODE),
             ),

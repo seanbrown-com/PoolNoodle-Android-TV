@@ -84,6 +84,9 @@ interface SliderControllerPlugin {
     ) {
     }
 
+    /** Return true if this plugin owns completion of the active video. */
+    fun onVideoEnded(controller: MediaSliderController): Boolean = false
+
     fun onVideoStateChanged(isPlaying: Boolean, isMuted: Boolean) {}
 
     fun onAssetTimerStarted(

@@ -4,11 +4,14 @@ import { immichUrl, seedLoosePhotos } from '../support/immich.js'
 import type { ImmichWorld } from '../support/world.js'
 
 const FEED_TAGS: Record<string, string> = {
-  PHOTOS: 'asset_feed_PHOTOS',
-  RANDOM: 'asset_feed_RANDOM',
-  RECENT: 'asset_feed_RECENT',
-  SEASONAL: 'asset_feed_SEASONAL',
-  PARTNERS: 'partners_screen',
+  TIMELINE: 'video_TIMELINE',
+  RECENT: 'video_RECENT',
+  SEASONAL: 'video_SEASONAL',
+  FAVORITES: 'video_FAVORITES',
+  EVENTS: 'video_EVENTS',
+  WORDS: 'video_WORDS',
+  TAGS: 'video_TAGS',
+  MAP: 'video_MAP',
 }
 
 Given('the Immich server has {int} loose photos', async function (this: ImmichWorld, count: number) {

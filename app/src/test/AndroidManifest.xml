@@ -40,8 +40,8 @@
     <application
         android:allowBackup="true"
         android:fullBackupContent="true"
-        android:icon="@drawable/ic_tv_launcher"
-        android:banner="@drawable/tv_banner"
+        android:icon="@drawable/poolnoodle"
+        android:banner="@drawable/pool_banner"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">

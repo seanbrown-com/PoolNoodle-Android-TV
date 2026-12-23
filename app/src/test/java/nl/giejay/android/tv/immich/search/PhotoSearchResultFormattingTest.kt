@@ -34,18 +34,18 @@ class PhotoSearchResultFormattingTest {
         val person = UUID.fromString("93cb653f-cd39-4e8d-b480-4c5740db443a")
         val filters = PhotoSearchFilters(
             text = "cake",
-            mode = PhotoSearchMode.FILE_NAME,
+            mode = PhotoSearchMode.SPEECH,
             people = setOf(person),
             from = "2024-01-01",
             to = "2024-12-31",
             country = "France",
-            media = SearchMedia.VIDEO,
+            media = SearchMedia.ALL,
         )
 
         assertThat(PhotoSearchFilterPanel.DATE.clear(filters)).isEqualTo(filters.copy(from = "", to = ""))
         assertThat(PhotoSearchFilterPanel.PEOPLE.clear(filters)).isEqualTo(filters.copy(people = emptySet()))
         assertThat(PhotoSearchFilterPanel.PLACES.clear(filters)).isEqualTo(filters.copy(country = ""))
-        assertThat(PhotoSearchFilterPanel.MEDIA.clear(filters)).isEqualTo(filters.copy(media = SearchMedia.ALL))
+        assertThat(PhotoSearchFilterPanel.MEDIA.clear(filters)).isEqualTo(filters.copy(media = SearchMedia.VIDEO))
     }
 
     @Test

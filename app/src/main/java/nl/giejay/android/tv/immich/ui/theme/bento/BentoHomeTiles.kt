@@ -2,12 +2,12 @@ package nl.giejay.android.tv.immich.ui.theme.bento
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.home.HomeSection
 import nl.giejay.android.tv.immich.ui.components.ImmichAsyncImage
+import nl.giejay.android.tv.immich.ui.components.TilePreview
 import nl.giejay.android.tv.immich.ui.components.tvSelectable
 import nl.giejay.android.tv.immich.ui.theme.HomeSectionState
 import nl.giejay.android.tv.immich.ui.theme.ImmichTheme
@@ -41,26 +43,24 @@ private const val HERO_SCRIM_ALPHA = 0.88f
 private const val SIDE_SCRIM_ALPHA = 0.86f
 private const val SCRIM_SOFT_ALPHA = 0.28f
 private const val SUBTITLE_TEXT_ALPHA = 0.78f
-private const val PLAY_ICON_DP = 13
-private const val PLAY_BUTTON_HEIGHT_DP = 32
-private const val PLAY_BUTTON_PADDING_DP = 13
-private const val PLAY_BUTTON_GAP_DP = 5
 private const val PEOPLE_AVATAR_DP = 40
 private const val PEOPLE_OVERLAP_STEP_DP = 28
 private const val PEOPLE_MAX_SHOWN = 4
-private const val RANDOM_CIRCLE_DP = 28
-private const val RANDOM_ICON_DP = 13
-private const val RANDOM_CIRCLE_ALPHA = 0.16f
+private const val FAVORITES_CIRCLE_DP = 28
+private const val FAVORITES_ICON_DP = 13
+private const val FAVORITES_CIRCLE_ALPHA = 0.16f
 
 @Composable
 internal fun BentoHeroTile(
     heroCard: MediaCardModel?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    fallbackThumbnailUrl: String? = null,
+    fallbackCard: MediaCardModel? = null,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val colors = ImmichTheme.colors
     val spacing = ImmichTheme.spacing
+    val cover = heroCard?.takeIf { it.thumbnailUrl != null } ?: fallbackCard
     val badgeText = heroCard?.badge?.let { stringResource(R.string.memory_badge_prefix, it) }
         ?: stringResource(R.string.quick_access)
     val title = heroCard?.title ?: stringResource(R.string.home_empty_hero_title)
@@ -71,14 +71,15 @@ internal fun BentoHeroTile(
     Box(
         modifier = modifier
             .testTag("bento_hero_tile")
-            .tvSelectable(shape = ImmichTheme.shapes.tile, onClick = onClick)
+            .tvSelectable(shape = ImmichTheme.shapes.tile, interactions = interactions, onClick = onClick)
             .background(colors.surface),
     ) {
         ImmichAsyncImage(
-            url = heroCard?.thumbnailUrl ?: fallbackThumbnailUrl,
+            url = cover?.thumbnailUrl,
             contentDescription = title,
             modifier = Modifier.fillMaxSize(),
         )
+        cover?.previewAssetId?.let { TilePreview(it, interactions) }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -133,34 +134,6 @@ private fun BentoHeroFooter(
                 maxLines = 1,
             )
         }
-        Spacer(modifier = Modifier.size(spacing.sm))
-        HeroPlayBadge()
-    }
-}
-
-@Composable
-private fun HeroPlayBadge() {
-    val colors = ImmichTheme.colors
-    Row(
-        modifier = Modifier
-            .height(PLAY_BUTTON_HEIGHT_DP.dp)
-            .clip(ImmichTheme.shapes.pill)
-            .background(colors.accent)
-            .padding(horizontal = PLAY_BUTTON_PADDING_DP.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PLAY_BUTTON_GAP_DP.dp),
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_bento_play),
-            contentDescription = null,
-            tint = colors.onAccent,
-            modifier = Modifier.size(PLAY_ICON_DP.dp),
-        )
-        Text(
-            text = stringResource(R.string.hero_play),
-            style = ImmichTheme.typography.label,
-            color = colors.onAccent,
-        )
     }
 }
 
@@ -244,24 +217,26 @@ private fun PeopleAvatarStack(
 }
 
 @Composable
-internal fun BentoRandomTile(
+internal fun BentoFavoritesTile(
     section: HomeSectionState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val colors = ImmichTheme.colors
     val spacing = ImmichTheme.spacing
     Box(
         modifier = modifier
-            .testTag("bento_tile_${HomeSection.RANDOM.name}")
-            .tvSelectable(shape = ImmichTheme.shapes.tile, onClick = onClick)
+            .testTag("bento_tile_${HomeSection.FAVORITES.name}")
+            .tvSelectable(shape = ImmichTheme.shapes.tile, interactions = interactions, onClick = onClick)
             .background(colors.surface),
     ) {
         ImmichAsyncImage(
             url = section.cards.firstOrNull()?.thumbnailUrl,
-            contentDescription = stringResource(R.string.random),
+            contentDescription = stringResource(R.string.video_favorites),
             modifier = Modifier.fillMaxSize(),
         )
+        section.cards.firstOrNull()?.previewAssetId?.let { TilePreview(it, interactions) }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -277,19 +252,23 @@ internal fun BentoRandomTile(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(R.string.random), style = ImmichTheme.typography.title, color = colors.onSurface)
+            Text(
+                text = stringResource(R.string.video_favorites),
+                style = ImmichTheme.typography.title,
+                color = colors.onSurface,
+            )
             Box(
                 modifier = Modifier
-                    .size(RANDOM_CIRCLE_DP.dp)
+                    .size(FAVORITES_CIRCLE_DP.dp)
                     .clip(CircleShape)
-                    .background(colors.onSurface.copy(alpha = RANDOM_CIRCLE_ALPHA)),
+                    .background(colors.onSurface.copy(alpha = FAVORITES_CIRCLE_ALPHA)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_bento_random),
+                    painter = painterResource(R.drawable.ic_bento_favorites),
                     contentDescription = null,
                     tint = colors.onSurface,
-                    modifier = Modifier.size(RANDOM_ICON_DP.dp),
+                    modifier = Modifier.size(FAVORITES_ICON_DP.dp),
                 )
             }
         }
@@ -302,12 +281,13 @@ internal fun BentoSeasonalTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactions = remember { MutableInteractionSource() }
     val colors = ImmichTheme.colors
     val spacing = ImmichTheme.spacing
     Box(
         modifier = modifier
             .testTag("bento_tile_${HomeSection.SEASONAL.name}")
-            .tvSelectable(shape = ImmichTheme.shapes.tile, onClick = onClick)
+            .tvSelectable(shape = ImmichTheme.shapes.tile, interactions = interactions, onClick = onClick)
             .background(colors.surface),
     ) {
         ImmichAsyncImage(
@@ -315,6 +295,7 @@ internal fun BentoSeasonalTile(
             contentDescription = stringResource(R.string.seasonal),
             modifier = Modifier.fillMaxSize(),
         )
+        section.cards.firstOrNull()?.previewAssetId?.let { TilePreview(it, interactions) }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -342,7 +323,7 @@ internal fun BentoSeasonalTile(
             Text(
                 text = section.titleFormatRes
                     ?.let { stringResource(it, *section.titleArgs.toTypedArray()) }
-                    ?: stringResource(R.string.on_this_day),
+                    ?: stringResource(R.string.seasonal),
                 style = ImmichTheme.typography.display,
                 color = colors.onSurface,
                 maxLines = 1,

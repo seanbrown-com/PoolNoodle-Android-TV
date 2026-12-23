@@ -5,7 +5,8 @@
     <item name="slider_ctrl_play_pause" type="id" />
     <item name="slider_ctrl_next" type="id" />
     <item name="slider_ctrl_mute" type="id" />
-    <item name="slider_ctrl_external" type="id" />
+    <item name="slider_ctrl_autoplay" type="id" />
+    <item name="slider_ctrl_hide" type="id" />
     <item name="slider_ctrl_interval" type="id" />
     <item name="slider_ctrl_shuffle" type="id" />
     <item name="slider_ctrl_details" type="id" />
@@ -13,4 +14,5 @@
     <item name="slider_ctrl_overlay" type="id" />
     <item name="slider_ctrl_seekbar" type="id" />
     <item name="overlay_clock" type="id" />
+    <item name="slider_ctrl_captions" type="id" />
 </resources>

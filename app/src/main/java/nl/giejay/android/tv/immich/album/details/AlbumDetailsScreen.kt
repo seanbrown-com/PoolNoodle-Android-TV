@@ -41,7 +41,6 @@ private const val HERO_HEIGHT_DP = 216
 private const val SCRIM_START_ALPHA = 0.82f
 private const val SCRIM_MID_ALPHA = 0.42f
 private const val SCRIM_MID_STOP = 0.55f
-private const val ALBUM_GRID_COLUMNS = 7
 private const val ALBUM_TITLE_SP = 38
 private const val ALBUM_TITLE_LINE_HEIGHT_SP = 42
 
@@ -58,8 +57,9 @@ fun AlbumDetailsScreen(
     val spacing = ImmichTheme.spacing
     val playRequester = remember { FocusRequester() }
 
-    LaunchedEffect(state.isLoading, focusedAssetId) {
-        if (!state.isLoading && focusedAssetId == null) {
+    val restoringVideo = remember { focusedAssetId != null }
+    LaunchedEffect(state.isLoading) {
+        if (!state.isLoading && !restoringVideo) {
             runCatching { playRequester.requestFocus() }
         }
     }
@@ -85,7 +85,6 @@ fun AlbumDetailsScreen(
                 onClickAsset = onOpenAsset,
                 focusedAssetId = focusedAssetId,
                 onFocusedAssetConsumed = onFocusedAssetConsumed,
-                columns = ALBUM_GRID_COLUMNS,
                 firstItemRequester = playRequester,
                 headerContent = {
                     Column(modifier = Modifier.fillMaxWidth()) {

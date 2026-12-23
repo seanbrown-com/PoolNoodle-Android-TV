@@ -58,7 +58,7 @@ object ApiKeyCipher {
     private fun decrypt(base64: String): String {
         // no key at all (keystore wiped/restored elsewhere) is an expected, silent logout -
         // not an error, and mustn't generate a fresh unusable key as a side effect of reading
-        val key = getExistingKey() ?: return ""
+        val key = runCatching { getExistingKey() }.getOrNull() ?: return ""
         val combined = try {
             Base64.decode(base64, Base64.NO_WRAP)
         } catch (e: IllegalArgumentException) {

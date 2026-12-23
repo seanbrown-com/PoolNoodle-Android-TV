@@ -1,6 +1,7 @@
 package nl.giejay.android.tv.immich.timeline
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,10 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -162,7 +160,6 @@ private fun MemoryCard(
 internal fun TimelineMosaicRow(
     row: TimelineMosaicItem.Row,
     hostName: String,
-    apiKey: String,
     loadEdited: Boolean,
     forceOriginalVideo: Boolean,
     gapDp: Dp,
@@ -189,7 +186,6 @@ internal fun TimelineMosaicRow(
             MosaicCell(
                 cell = cell,
                 hostName = hostName,
-                apiKey = apiKey,
                 loadEdited = loadEdited,
                 forceOriginalVideo = forceOriginalVideo,
                 neighbor = neighbors[cell.asset.id],
@@ -206,7 +202,6 @@ internal fun TimelineMosaicRow(
 private fun MosaicCell(
     cell: TimelineMosaicCell,
     hostName: String,
-    apiKey: String,
     loadEdited: Boolean,
     forceOriginalVideo: Boolean,
     neighbor: TimelineFocusNeighbors?,
@@ -220,7 +215,7 @@ private fun MosaicCell(
     val spacing = ImmichTheme.spacing
     val wDp = with(density) { cell.widthPx.toDp() }
     val hDp = with(density) { cell.heightPx.toDp() }
-    var focused by remember(cell.asset.id) { mutableStateOf(false) }
+    val interactions = remember { MutableInteractionSource() }
 
     Box(
         modifier = Modifier
@@ -232,8 +227,8 @@ private fun MosaicCell(
             .tvSelectable(
                 shape = ImmichTheme.shapes.thumbnail,
                 bordered = false,
+                interactions = interactions,
                 onFocusChanged = { isFocused ->
-                    focused = isFocused
                     if (isFocused) onFocus()
                 },
                 onClick = onClick,
@@ -250,10 +245,9 @@ private fun MosaicCell(
             TimelineVideoPreviewTile(
                 asset = cell.asset,
                 hostName = hostName,
-                apiKey = apiKey,
                 loadEdited = loadEdited,
                 forceOriginalVideo = forceOriginalVideo,
-                isFocused = focused,
+                interactions = interactions,
                 modifier = Modifier.fillMaxSize(),
             )
         }

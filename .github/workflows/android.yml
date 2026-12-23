@@ -75,6 +75,6 @@ jobs:
       if: steps.keystore_check.outputs.available == 'true'
       uses: actions/upload-artifact@v4
       with:
-          name: immich-tv-beta.apk
+          name: PoolNoodle-TV-beta.apk
           path: ./app/build/outputs/apk/release/*.apk
           retention-days: 3

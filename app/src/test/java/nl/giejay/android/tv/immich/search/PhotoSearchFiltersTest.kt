@@ -16,13 +16,14 @@ class PhotoSearchFiltersTest {
             PhotoSearchMode.FILE_NAME to { r: PhotoSearchRequest -> r.originalFileName },
             PhotoSearchMode.FOLDER to { r: PhotoSearchRequest -> r.originalPath },
             PhotoSearchMode.DESCRIPTION to { r: PhotoSearchRequest -> r.description },
+            PhotoSearchMode.SPEECH to { r: PhotoSearchRequest -> r.spoken },
             PhotoSearchMode.OCR to { r: PhotoSearchRequest -> r.ocr },
         )
         assertThat(fieldFor.keys).containsExactlyElementsIn(PhotoSearchMode.entries)
 
         fieldFor.forEach { (mode, field) ->
             val request = PhotoSearchFilters(text = " Paris ", mode = mode).request(zone)
-            val sent = with(request) { listOf(query, originalFileName, description, originalPath, ocr) }
+            val sent = with(request) { listOf(query, originalFileName, description, originalPath, ocr, spoken) }
             assertThat(sent.filterNotNull()).containsExactly("Paris")
             assertThat(field(request)).isEqualTo("Paris")
         }

@@ -113,13 +113,13 @@ class PhotoSearchViewModelTest {
     fun clearingTheLastFilterWithoutAQueryDoesNotSearchTheWholeLibrary() = runTest {
         val repository = FakeRepository()
         val model = PhotoSearchViewModel(repository)
+        model.edit { it.copy(media = SearchMedia.PHOTO) }
+        advanceUntilIdle()
+
         model.edit { it.copy(media = SearchMedia.VIDEO) }
         advanceUntilIdle()
 
-        model.edit { it.copy(media = SearchMedia.ALL) }
-        advanceUntilIdle()
-
-        assertThat(repository.requests.map { it.type }).containsExactly("VIDEO")
+        assertThat(repository.requests.map { it.type }).containsExactly("IMAGE")
         assertThat(model.state.value.searched).isFalse()
         assertThat(model.state.value.assets).isEmpty()
     }
@@ -168,12 +168,12 @@ class PhotoSearchViewModelTest {
     fun changingAFilterAutomaticallySearchesAfterPause() = runTest {
         val repository = FakeRepository()
         val model = PhotoSearchViewModel(repository)
-        model.edit { it.copy(media = SearchMedia.VIDEO) }
+        model.edit { it.copy(media = SearchMedia.PHOTO) }
         advanceTimeBy(500)
         runCurrent()
 
         assertThat(repository.requests).hasSize(1)
-        assertThat(repository.requests.single().type).isEqualTo("VIDEO")
+        assertThat(repository.requests.single().type).isEqualTo("IMAGE")
     }
 
     private class FakeRepository : PhotoSearchRepository {

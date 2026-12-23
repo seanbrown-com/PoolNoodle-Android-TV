@@ -187,6 +187,8 @@ private fun FolderPreviewAsset.toGridItem() = AssetGridItem(
     id = id,
     thumbnailUrl = thumbnailUrl,
     isVideo = isVideo,
+    duration = duration,
+    date = date,
     contentDescription = contentDescription,
 )
 

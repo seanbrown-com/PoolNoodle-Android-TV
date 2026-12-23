@@ -72,15 +72,18 @@ class AlbumDetailsFragment : Fragment() {
     private fun launchSlider(startAssetId: String?, shuffle: Boolean) {
         val rawAssets = detailsViewModel.currentAssets()
         if (rawAssets.isEmpty()) return
-        val assets = if (shuffle) rawAssets.shuffled() else rawAssets
+        val assets = rawAssets
         val mergePortrait = appPreferences.get(SLIDER_MERGE_PORTRAIT_PHOTOS)
         val sliderItems = assets.toSliderItems(keepOrder = true, mergePortrait = mergePortrait)
-        val startPosition = startAssetId?.let { id ->
+        val startPosition = if (shuffle) sliderItems.indices.random() else startAssetId?.let { id ->
             sliderItems.indexOfFirst { it.ids().contains(id) }.coerceAtLeast(0)
         } ?: 0
         sliderViewModel.configuration = buildViewerSliderConfig(
             items = sliderItems,
             startPosition = startPosition,
+            autoplay = startAssetId == null,
+            shuffle = shuffle,
+            onAssetHidden = { id -> focusedAssetIdState.value = detailsViewModel.removeVideo(id) },
             loadMore = loadMoreItems(shuffle, mergePortrait),
             onAssetSelected = { item -> focusedAssetIdState.value = item.ids().firstOrNull() },
         )

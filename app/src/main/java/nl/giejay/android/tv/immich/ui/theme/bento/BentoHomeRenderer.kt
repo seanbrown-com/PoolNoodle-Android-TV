@@ -19,6 +19,7 @@ import nl.giejay.android.tv.immich.ui.theme.HomeAction
 import nl.giejay.android.tv.immich.ui.theme.HomeRenderer
 import nl.giejay.android.tv.immich.ui.theme.HomeSectionState
 import nl.giejay.android.tv.immich.ui.theme.ImmichTheme
+import nl.giejay.android.tv.immich.ui.theme.MediaCardModel
 
 private const val TOP_GRID_WEIGHT = 2f
 private const val BOTTOM_GRID_WEIGHT = 1f
@@ -27,9 +28,9 @@ private const val BOTTOM_GRID_WEIGHT = 1f
  * First library photo in the feed, used as the hero image when there is no memory with a photo.
  * Keeps the hero from rendering an empty gradient or a letter monogram.
  */
-internal fun heroFallbackThumbnailUrl(sections: List<HomeSectionState>): String? =
+internal fun heroFallbackCard(sections: List<HomeSectionState>): MediaCardModel? =
     sections.firstNotNullOfOrNull { section ->
-        section.cards.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }?.thumbnailUrl
+        section.cards.firstOrNull { !it.thumbnailUrl.isNullOrBlank() }
     }
 
 /** Sections the "Browse your library" hero must not open: they are not ways to browse photos. */
@@ -57,7 +58,7 @@ object BentoHomeRenderer : HomeRenderer {
         val spacing = ImmichTheme.spacing
         val byId = sections.associateBy { it.sectionId }
         // Never leave the hero empty: reuse the first library photo when there is no memory.
-        val fallbackThumbnailUrl = heroFallbackThumbnailUrl(sections)
+        val fallbackCard = heroFallbackCard(sections)
         // First entry from the nav lands on the hero tile, not the tile nearest the nav item.
         val heroRequester = remember { FocusRequester() }
 
@@ -76,7 +77,7 @@ object BentoHomeRenderer : HomeRenderer {
             TopBentoArea(
                 byId = byId,
                 fallbackSectionId = heroFallbackSectionId(sections),
-                fallbackThumbnailUrl = fallbackThumbnailUrl,
+                fallbackCard = fallbackCard,
                 onAction = onAction,
                 heroRequester = heroRequester,
                 modifier = Modifier
@@ -98,7 +99,7 @@ object BentoHomeRenderer : HomeRenderer {
 private fun TopBentoArea(
     byId: Map<String, HomeSectionState>,
     fallbackSectionId: String,
-    fallbackThumbnailUrl: String?,
+    fallbackCard: MediaCardModel?,
     onAction: (HomeAction) -> Unit,
     heroRequester: FocusRequester,
     modifier: Modifier = Modifier,
@@ -107,9 +108,9 @@ private fun TopBentoArea(
     val memoriesSection = byId[HomeSection.MEMORIES.name]
     val heroCard = memoriesSection?.cards?.firstOrNull()
     val people = byId[HomeSection.PEOPLE.name]
-    val random = byId[HomeSection.RANDOM.name]
+    val favorites = byId[HomeSection.FAVORITES.name]
     val seasonal = byId[HomeSection.SEASONAL.name]
-    val hasRightColumn = people != null || random != null || seasonal != null
+    val hasRightColumn = people != null || favorites != null || seasonal != null
 
     Row(
         modifier = modifier,
@@ -117,7 +118,7 @@ private fun TopBentoArea(
     ) {
         BentoHeroTile(
             heroCard = heroCard,
-            fallbackThumbnailUrl = fallbackThumbnailUrl,
+            fallbackCard = fallbackCard,
             onClick = {
                 if (heroCard != null) {
                     onAction(HomeAction.OpenCard(HomeSection.MEMORIES.name, heroCard))
@@ -133,7 +134,7 @@ private fun TopBentoArea(
         if (hasRightColumn) {
             RightBentoCluster(
                 people = people,
-                random = random,
+                favorites = favorites,
                 seasonal = seasonal,
                 onAction = onAction,
                 modifier = Modifier
@@ -147,7 +148,7 @@ private fun TopBentoArea(
 @Composable
 private fun RightBentoCluster(
     people: HomeSectionState?,
-    random: HomeSectionState?,
+    favorites: HomeSectionState?,
     seasonal: HomeSectionState?,
     onAction: (HomeAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -157,7 +158,7 @@ private fun RightBentoCluster(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(spacing.gridGap),
     ) {
-        if (people != null || random != null) {
+        if (people != null || favorites != null) {
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -173,10 +174,10 @@ private fun RightBentoCluster(
                             .fillMaxHeight(),
                     )
                 }
-                if (random != null) {
-                    BentoRandomTile(
-                        section = random,
-                        onClick = { onAction(HomeAction.OpenSection(HomeSection.RANDOM.name)) },
+                if (favorites != null) {
+                    BentoFavoritesTile(
+                        section = favorites,
+                        onClick = { onAction(HomeAction.OpenSection(HomeSection.FAVORITES.name)) },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -206,7 +207,7 @@ private fun BottomBentoRow(
     val bottomSections = sections.filter {
         it.sectionId == HomeSection.ALBUMS.name ||
             it.sectionId == HomeSection.RECENT.name ||
-            it.sectionId == HomeSection.FOLDERS.name ||
+            it.sectionId == HomeSection.EVENTS.name ||
             it.sectionId == HomeSection.SETTINGS.name
     }
     if (bottomSections.isEmpty()) return
@@ -230,9 +231,9 @@ private fun BottomBentoRow(
                     onClick = { onAction(HomeAction.OpenSection(HomeSection.RECENT.name)) },
                     modifier = tileModifier,
                 )
-                HomeSection.FOLDERS.name -> BentoFoldersTile(
+                HomeSection.EVENTS.name -> BentoEventsTile(
                     section = section,
-                    onClick = { onAction(HomeAction.OpenSection(HomeSection.FOLDERS.name)) },
+                    onClick = { onAction(HomeAction.OpenSection(HomeSection.EVENTS.name)) },
                     modifier = tileModifier,
                 )
                 HomeSection.SETTINGS.name -> BentoScreensaverTile(

@@ -48,7 +48,7 @@ internal fun PhotoSearchFilterPanel.clear(filters: PhotoSearchFilters): PhotoSea
     PhotoSearchFilterPanel.PEOPLE -> filters.copy(people = emptySet())
     PhotoSearchFilterPanel.DATE -> filters.copy(from = "", to = "")
     PhotoSearchFilterPanel.PLACES -> filters.copy(country = "", state = "", city = "")
-    PhotoSearchFilterPanel.MEDIA -> filters.copy(media = SearchMedia.ALL)
+    PhotoSearchFilterPanel.MEDIA -> filters.copy(media = SearchMedia.VIDEO)
 }
 
 /**

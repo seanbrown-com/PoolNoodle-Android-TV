@@ -128,7 +128,7 @@ fun AppScaffold(
 @Composable
 private fun BrandBadge() {
     Image(
-        painter = painterResource(R.drawable.icon),
+        painter = painterResource(R.drawable.poolnoodle),
         contentDescription = stringResource(R.string.app_name),
         modifier = Modifier
             .size(BRAND_LOGO_DP.dp)

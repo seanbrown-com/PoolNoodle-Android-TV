@@ -25,6 +25,22 @@ class HomeSectionsTest {
     private fun testAsset(id: String): Asset = Asset(id = id, type = "IMAGE")
 
     @Test
+    fun onlyVideoCoversCarryPreviewIds() {
+        val film = Asset("film", "VIDEO")
+        val snapshot = HomeSnapshot(
+            recentAssets = listOf(film),
+            favoritesAssets = listOf(testAsset("still")),
+            seasonalAssets = listOf(film),
+        )
+        val sections = buildHomeSections(HomeLayoutDefaults.defaultLayout(), snapshot, "https://tv.test", false)
+            .associateBy { it.sectionId }
+        assertThat(sections.getValue("RECENT").cards.first().previewAssetId).isEqualTo("film")
+        assertThat(sections.getValue("SEASONAL").cards.first().previewAssetId).isEqualTo("film")
+        assertThat(sections.getValue("FAVORITES").cards.first().previewAssetId).isNull()
+        assertThat(sections.getValue("EVENTS").backdropVideoId).isEqualTo("film")
+    }
+
+    @Test
     fun seasonalSpanReturnsNullWhenEmpty() {
         assertThat(seasonalSpan(emptyList(), today = LocalDate.of(2026, 12, 7))).isNull()
     }
@@ -81,9 +97,8 @@ class HomeSectionsTest {
                 testAsset("recent-3"),
                 testAsset("recent-4"),
             ),
-            randomAssets = listOf(testAsset("random-1")),
+            favoritesAssets = listOf(testAsset("random-1")),
             seasonalAssets = listOf(testAsset("seasonal-1"), testAsset("seasonal-2")),
-            folderPaths = listOf("/photos/2026"),
         )
         val sections = buildHomeSections(
             layout = HomeLayoutDefaults.defaultLayout(),
@@ -93,7 +108,7 @@ class HomeSectionsTest {
             screensaver = ScreensaverTileConfig(),
         )
 
-        val foldersBackdrop = sections.first { it.sectionId == HomeSection.FOLDERS.name }.backdropUrl
+        val foldersBackdrop = sections.first { it.sectionId == HomeSection.EVENTS.name }.backdropUrl
         val settingsBackdrop = sections.first { it.sectionId == HomeSection.SETTINGS.name }.backdropUrl
 
         assertThat(foldersBackdrop).contains("/api/assets/recent-4/thumbnail")

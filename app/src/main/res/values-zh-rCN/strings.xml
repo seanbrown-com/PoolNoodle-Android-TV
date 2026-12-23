@@ -97,10 +97,10 @@
     <string name="metadata">元数据</string>
 
     <!-- Screensaver  -->
-    <string name="screensaver_set">将 Immich 设为屏保</string>
+    <string name="screensaver_set">将 PoolNoodle 设为屏保</string>
     <string name="screensaver_set_select_albums_first">请先选择要显示的相册！</string>
     <string name="screensaver_not_possible_title">无法设置屏保</string>
-    <string name="screensaver_not_possible">由于主机名/API 密钥无效，无法为 Immich 启动屏保</string>
+    <string name="screensaver_not_possible">由于主机名/API 密钥无效，无法为 PoolNoodle 启动屏保</string>
     <string name="close">关闭</string>
     <string name="interval">间隔</string>
     <string name="screensaver_interval_desc">屏保的切换间隔</string>
@@ -120,10 +120,10 @@
     <string name="slide_new_asset_in_desc">切换时以滑入方式显示新项目</string>
     <string name="set_albums_screensaver">选择屏保中显示的相册</string>
     <string name="set_albums_screensaver_desc">选择要在屏保中显示的相册</string>
-    <string name="set_albums_screensaver_error">请在屏保设置中选择要显示的 Immich 相册</string>
+    <string name="set_albums_screensaver_error">请在屏保设置中选择要显示的 PoolNoodle 相册</string>
     <string name="set_people_screensaver">设置人用屏幕保护程序显示</string>
     <string name="set_people_screensaver_desc">设置人用屏幕保护程序显示</string>
-    <string name="set_people_screensaver_error">在屏保设置中将 Immich 的人设置为显示</string>
+    <string name="set_people_screensaver_error">在屏保设置中将 PoolNoodle 的人设置为显示</string>
     <string name="customize_metadata">自定义元数据</string>
     <string name="configure_metadata_screensaver">配置屏保中显示的内容</string>
     <string name="include_videos">包含视频</string>
@@ -228,19 +228,19 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">使用 API 密钥登录</string>
-    <string name="auth_sign_in_by_api_key_desc">输入 API 密钥以登录你的 Immich 服务器。</string>
+    <string name="auth_sign_in_by_api_key_desc">输入 API 密钥以登录你的 PoolNoodle 服务器。</string>
     <string name="auth_sign_in_by_phone">使用手机登录</string>
-    <string name="auth_sign_in_by_phone_desc">用手机扫描二维码登录你的 Immich 服务器。注意：仅当你的 Immich 服务器可从互联网访问时才有效（不支持本地/内网 IP 地址）。</string>
+    <string name="auth_sign_in_by_phone_desc">用手机扫描二维码登录你的 PoolNoodle 服务器。注意：仅当你的 PoolNoodle 服务器可从互联网访问时才有效（不支持本地/内网 IP 地址）。</string>
     <string name="auth_demo_mode">演示模式</string>
-    <string name="auth_demo_mode_desc">登录 Immich 演示服务器。</string>
+    <string name="auth_demo_mode_desc">登录 PoolNoodle 演示服务器。</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">登录你的 Immich 服务器，或试用演示。</string>
+    <string name="login_immich_description">登录你的 PoolNoodle 服务器，或试用演示。</string>
     <string name="server_url_hint">服务器地址（http[s]://…）</string>
     <string name="disable_ssl_verification">关闭 SSL 校验</string>
     <string name="disable_ssl_verification_desc">仅在自签名证书出现问题时使用！</string>
     <string name="debug_mode">调试模式</string>
-    <string name="debug_mode_desc">获取 Immich 数据遇到问题时请启用此项。</string>
+    <string name="debug_mode_desc">获取 PoolNoodle 数据遇到问题时请启用此项。</string>
     <string name="submit">提交</string>
     <string name="enter_server_url">请输入服务器地址（https://…）</string>
     <string name="enter_api_key">请输入 API 密钥；如果已经输入过，请尝试重新选中该输入框后按确认键（OK/Enter），而不是返回键（抱歉）。</string>
@@ -252,7 +252,7 @@
     <string name="invalid_server_url_or_api_key">服务器地址或 API 密钥无效，请重新扫描！</string>
     <string name="could_not_fetch_qr">无法获取二维码：%1$s</string>
     <string name="could_not_fetch_qr_short">无法获取二维码</string>
-    <string name="could_not_load_assets">无法从 Immich 加载媒体项</string>
+    <string name="could_not_load_assets">无法从 PoolNoodle 加载媒体项</string>
 
     <!-- Albums ordering -->
     <string name="albums_order_asset_count">媒体项数量</string>
@@ -324,13 +324,13 @@
     <string name="image_cache_size">图片缓存大小</string>
     <string name="image_cache_size_desc">此设备上用于保存已下载照片的最大存储空间。下次应用完全重新启动时生效（请彻底关闭应用或重启电视）；调低该值时会清空缓存。默认值：250 MB。</string>
     <string name="server_check_in_progress">正在检查服务器…</string>
-    <string name="server_check_not_immich">该地址有响应，但不是 Immich 服务器。请使用不带路径的服务器地址，例如 https://immich.example.org</string>
+    <string name="server_check_not_immich">该地址有响应，但不是 PoolNoodle 服务器。请使用不带路径的服务器地址，例如 https://immich.example.org</string>
     <string name="server_check_http_error">服务器对 /api/server/ping 返回了错误 %1$d。请检查地址和反向代理。</string>
     <string name="server_check_unreachable">无法连接到服务器。请检查地址、网络和 SSL 验证设置。</string>
 
     <!-- 8.0.0 Compose UI strings -->
     <string name="partners">共享伙伴</string>
-    <string name="partners_empty">暂无人与你共享照片库。共享关系需在 Immich 网页端设置。</string>
+    <string name="partners_empty">暂无人与你共享照片库。共享关系需在 PoolNoodle 网页端设置。</string>
     <string name="screensaver_uses_slider_overlay">使用幻灯片叠加信息</string>
     <string name="screensaver_uses_slider_overlay_desc">在屏保中复用幻灯片的信息叠加布局</string>
     <string name="ordering_desc">相册和照片的默认排序方式</string>
@@ -339,7 +339,7 @@
     <string name="theme_ambient">氛围</string>
     <string name="theme_gallery">画廊</string>
     <string name="accent_lime">青柠</string>
-    <string name="accent_indigo">Immich 蓝</string>
+    <string name="accent_indigo">PoolNoodle 蓝</string>
     <string name="accent_ocean">海蓝</string>
     <string name="accent_emerald">祖母绿</string>
     <string name="accent_amber">琥珀</string>
@@ -486,7 +486,7 @@
     <string name="overlay_reusing_slideshow_notice">屏保当前复用幻灯片的叠加布局。关闭「使用幻灯片叠加信息」即可单独设置。</string>
     <string name="overlay_preview_label">实时预览</string>
     <string name="people_unnamed_tile_title">未命名</string>
-    <string name="people_unnamed_tile_subtitle">%1$d 张人脸 · 请在 Immich 中命名</string>
+    <string name="people_unnamed_tile_subtitle">%1$d 张人脸 · 请在 PoolNoodle 中命名</string>
     <string name="asset_badge_video">视频</string>
     <string name="asset_badge_favorite">收藏</string>
     <string name="settings_layout_and_overlay">布局与叠加信息</string>

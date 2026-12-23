@@ -21,4 +21,7 @@ data class SearchAssetResponseDto(
     val count: Int = 0,
     val items: List<Asset> = emptyList(),
     val nextPage: String? = null,
+    val nextCursor: String? = null,
+    @kotlinx.serialization.Transient val visualComplete: Boolean = false,
+    @kotlinx.serialization.Transient val before: Long? = null,
 )

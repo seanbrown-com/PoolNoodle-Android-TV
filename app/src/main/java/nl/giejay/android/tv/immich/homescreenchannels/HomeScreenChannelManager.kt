@@ -242,7 +242,7 @@ object HomeScreenChannelManager {
         val channelId = ContentUris.parseId(channelUri)
 
         // 80dp x 80dp opaque logo, displayed under a circular mask
-        BitmapFactory.decodeResource(context.resources, R.drawable.icon_600px)?.let { logo ->
+        BitmapFactory.decodeResource(context.resources, R.drawable.poolnoodle)?.let { logo ->
             ChannelLogoUtils.storeChannelLogo(context, channelId, logo)
         }
 

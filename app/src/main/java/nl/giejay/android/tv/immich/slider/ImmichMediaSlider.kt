@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,11 +22,10 @@ import androidx.navigation.fragment.findNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import nl.giejay.android.tv.immich.R
-import nl.giejay.android.tv.immich.home.HomeSection
-import nl.giejay.android.tv.immich.home.PENDING_FOLDER_PATH_KEY
-import nl.giejay.android.tv.immich.home.PENDING_HOME_SECTION_KEY
+import nl.giejay.android.tv.immich.api.ApiClient
+import nl.giejay.android.tv.immich.api.ApiClientConfig
+import nl.giejay.android.tv.immich.api.mediaHeaders
 import nl.giejay.android.tv.immich.shared.prefs.ACCENT_COLOR
-import nl.giejay.android.tv.immich.shared.prefs.API_KEY
 import nl.giejay.android.tv.immich.shared.prefs.APP_THEME
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.MetaDataScreen
@@ -54,6 +54,9 @@ class ImmichMediaSlider : MediaSliderFragment() {
 
     @Inject
     lateinit var appPreferences: AppPreferences
+
+    @Inject
+    lateinit var api: ApiClient
 
     private val favoriteService = FavoriteService()
     private val detailsViewModel: PhotoDetailsViewModel by viewModels()
@@ -100,7 +103,7 @@ class ImmichMediaSlider : MediaSliderFragment() {
 
         setDefaultExoFactory(
             DefaultHttpDataSource.Factory()
-                .setDefaultRequestProperties(mapOf("x-api-key" to appPreferences.get(API_KEY))),
+                .setDefaultRequestProperties(ApiClientConfig.fromPrefs().mediaHeaders()),
         )
         configureSession(view as MediaSliderView, config, bundle)
     }
@@ -136,9 +139,20 @@ class ImmichMediaSlider : MediaSliderFragment() {
         bundle: ImmichMediaSliderArgs,
     ) {
         val enabledPlugins = PreferenceManager.createEnabledSliderPlugins(lifecycleScope, favoriteService)
-        val controlsPlugin = ControlsOverlayPlugin(
+        lateinit var controlsPlugin: ControlsOverlayPlugin
+        val back = requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, enabled = false) {
+            controlsPlugin.hideControls()
+        }
+        val hide = HideVideo(this, api, config.onAssetHidden)
+        controlsPlugin = ControlsOverlayPlugin(
             ControlsOverlayCallbacks(
+                captions = captionSource(),
                 allowFavorite = bundle.allowFavorite,
+                onHide = if (bundle.allowFavorite) hide::confirm else null,
+                onVisibilityChanged = { back.isEnabled = it },
+                onPlaybackFinished = {
+                    if (isResumed && !detailsViewModel.uiState.value.isOpen) findNavController().popBackStack()
+                },
                 showProgressBar = !bundle.timelineView && appPreferences.get(SLIDER_SHOW_PROGRESS_BAR),
                 onIntervalChanged = { seconds -> appPreferences.save(SLIDER_INTERVAL, seconds) },
                 onOpenDetails = { openDetailsSheet(slider) },
@@ -220,17 +234,6 @@ class ImmichMediaSlider : MediaSliderFragment() {
                     findNavController().navigate(
                         ImmichMediaSliderDirections.photoSliderToAlbumDetailsFragment(album.id, album.name),
                     )
-                },
-                onShowFolder = { path ->
-                    detailsViewModel.close()
-                    val homeHandle = runCatching {
-                        findNavController().getBackStackEntry(R.id.homeFragment).savedStateHandle
-                    }.getOrNull()
-                    if (homeHandle != null) {
-                        homeHandle[PENDING_HOME_SECTION_KEY] = HomeSection.FOLDERS.name
-                        homeHandle[PENDING_FOLDER_PATH_KEY] = path
-                        findNavController().popBackStack(R.id.homeFragment, false)
-                    }
                 },
                 onOpenPerson = { person ->
                     savedSlideIndex = slider.currentSlideIndex()

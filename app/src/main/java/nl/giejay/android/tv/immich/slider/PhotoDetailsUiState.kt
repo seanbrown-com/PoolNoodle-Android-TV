@@ -23,6 +23,7 @@ data class PhotoDetailsUiState(
     val isLoading: Boolean = false,
     val assetId: String? = null,
     val fileName: String = "",
+    val heading: VideoHeading? = null,
     val counterText: String = "",
     val dateTimeText: String? = null,
     val relativeAgeText: String? = null,

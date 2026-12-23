@@ -14,7 +14,7 @@ fun PhotoSearchRoute(viewModel: PhotoSearchViewModel, onAsset: (Asset) -> Unit) 
         onClearFilters = { viewModel.clearFilters() },
         onMore = viewModel::loadMore,
         onAsset = onAsset,
-        onFocusRestored = viewModel::clearRestoredFocus,
+        onFocusRestored = { viewModel.restoreFocusTo(null) },
         onPlacesOpened = viewModel::loadPlaces,
     )
 }
@@ -28,7 +28,7 @@ private fun PhotoSearchViewModel.clearFilters() {
             country = "",
             state = "",
             city = "",
-            media = SearchMedia.ALL,
+            media = SearchMedia.VIDEO,
         )
     }
 }

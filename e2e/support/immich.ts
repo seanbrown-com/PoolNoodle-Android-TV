@@ -7,8 +7,8 @@ const DEFAULT_DEMO_ASSET_COUNT = Object.values(demoLibraryTree).reduce((sum, n) 
 export const immichUrl = (): string => process.env.E2E_IMMICH_URL ?? `http://localhost:${process.env.E2E_IMMICH_PORT ?? '22830'}`
 export const deviceServerUrl = (): string => process.env.E2E_SERVER_URL_FROM_DEVICE ?? 'http://localhost:2283'
 
-const E2E_ADMIN_EMAIL = 'e2e@immich.local'
-const E2E_ADMIN_PASSWORD = 'immich-e2e-password-123'
+export const E2E_ADMIN_EMAIL = 'e2e@immich.local'
+export const E2E_ADMIN_PASSWORD = 'immich-e2e-password-123'
 const E2E_ADMIN_NAME = 'E2E Admin'
 
 const cachedKeys = new Map<string, string>()

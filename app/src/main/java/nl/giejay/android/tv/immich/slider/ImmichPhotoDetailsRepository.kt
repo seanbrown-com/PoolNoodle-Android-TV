@@ -23,7 +23,9 @@ class ImmichPhotoDetailsRepository @Inject constructor(
             val assetDeferred = async { client.getAsset(assetId) }
             val albumsDeferred = async { client.listAlbums(assetId = Some(assetId)) }
             val albums = albumsDeferred.await().getOrNull().orEmpty()
-            assetDeferred.await().map { asset -> PhotoDetailsRaw(asset = asset, albums = albums) }
+            val result = assetDeferred.await()
+            val heading = if (result.getOrNull()?.type == "VIDEO") videoHeading(assetId) else null
+            result.map { asset -> PhotoDetailsRaw(asset = asset, albums = albums, heading = heading) }
         }
     }
 

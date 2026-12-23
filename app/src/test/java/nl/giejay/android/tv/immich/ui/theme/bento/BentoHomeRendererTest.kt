@@ -24,7 +24,7 @@ class BentoHomeRendererTest {
             section("RECENT", "https://photos.example.com/recent.jpg"),
         )
 
-        assertThat(heroFallbackThumbnailUrl(sections))
+        assertThat(heroFallbackCard(sections)?.thumbnailUrl)
             .isEqualTo("https://photos.example.com/people.jpg")
     }
 
@@ -35,14 +35,14 @@ class BentoHomeRendererTest {
             section("RECENT", "", "https://photos.example.com/recent.jpg"),
         )
 
-        assertThat(heroFallbackThumbnailUrl(sections))
+        assertThat(heroFallbackCard(sections)?.thumbnailUrl)
             .isEqualTo("https://photos.example.com/recent.jpg")
     }
 
     @Test
     fun heroFallbackIsNullWhenNoSectionHasAPhoto() {
-        assertThat(heroFallbackThumbnailUrl(emptyList())).isNull()
-        assertThat(heroFallbackThumbnailUrl(listOf(section("MEMORIES", null)))).isNull()
+        assertThat(heroFallbackCard(emptyList())).isNull()
+        assertThat(heroFallbackCard(listOf(section("MEMORIES", null)))).isNull()
     }
 
     @Test

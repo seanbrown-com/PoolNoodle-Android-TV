@@ -34,6 +34,7 @@ import nl.giejay.mediaslider.model.MetaDataType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.plugin.ControlsOverlayCallbacks
 import nl.giejay.mediaslider.plugin.ControlsOverlayPlugin
+import nl.giejay.mediaslider.plugin.VideoQueue
 import nl.giejay.mediaslider.util.LoadMore
 
 /** Single construction site for in-app viewer [MediaSliderConfiguration] instances. */
@@ -43,6 +44,9 @@ fun buildViewerSliderConfig(
     loadMore: LoadMore? = null,
     onAssetSelected: (SliderItemViewHolder) -> Unit = {},
     hideMediaCount: Boolean = false,
+    autoplay: Boolean = false,
+    shuffle: Boolean = false,
+    onAssetHidden: (String) -> Unit = {},
 ): MediaSliderConfiguration {
     val baseOverlay = PreferenceManager.resolveOverlayLayout(MetaDataScreen.VIEWER)
     val overlay = if (hideMediaCount) baseOverlay.withoutField(MetaDataType.MEDIA_COUNT) else baseOverlay
@@ -54,12 +58,15 @@ fun buildViewerSliderConfig(
             useLargeVideoBuffer = PreferenceManager.get(SLIDER_FORCE_ORIGINAL_VIDEO),
             dpadSeeksInVideo = PreferenceManager.get(SLIDER_DPAD_SEEK_IN_VIDEO),
             hideMediaCount = hideMediaCount,
+            autoHideControlsMs = 0L,
         ),
         image = sharedImageConfig(),
         effects = sharedEffectsConfig(gradiantOverlay = false),
         items = items,
         loadMore = loadMore,
         onAssetSelected = onAssetSelected,
+        onAssetHidden = onAssetHidden,
+        videoQueue = VideoQueue(autoplay, shuffle),
         overlay = overlay,
         sliderStyle = activeSliderStyle(),
     )
@@ -75,6 +82,7 @@ fun buildScreensaverSliderConfig(
     val enabledPlugins = PreferenceManager.createEnabledSliderPlugins(scope, favoriteService)
     val controlsPlugin = ControlsOverlayPlugin(
         ControlsOverlayCallbacks(
+            captions = captionSource(),
             allowFavorite = true,
             allowDetails = false,
             allowOverlayEditor = false,

@@ -28,7 +28,7 @@ class ApiUtilTest {
 
         assertTrue(result.isLeft())
         assertEquals(
-            "API key is missing the permission \"all\". Please adapt your permissions in the Immich web interface.",
+            "API key is missing the permission \"all\". Check your PoolNoodle permissions.",
             (result as arrow.core.Either.Left).value
         )
         verify(mockBody, times(1)).string()
@@ -48,7 +48,7 @@ class ApiUtilTest {
 
         assertTrue(result.isLeft())
         assertEquals(
-            "Invalid status (403) returned by Immich Server: some other error body",
+            "Invalid status (403) returned by PoolNoodle: some other error body",
             (result as arrow.core.Either.Left).value
         )
         verify(mockBody, times(1)).string()

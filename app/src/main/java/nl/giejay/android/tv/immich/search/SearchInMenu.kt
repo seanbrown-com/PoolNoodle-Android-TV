@@ -121,14 +121,15 @@ private fun SearchInMenu(current: PhotoSearchMode, onSelect: (PhotoSearchMode) -
                 .padding(ImmichTheme.spacing.xs),
             verticalArrangement = Arrangement.spacedBy(ImmichTheme.spacing.xxs),
         ) {
-            PhotoSearchMode.entries.forEach { option ->
-                SearchModeOption(
-                    mode = option,
-                    selected = option == current,
-                    onClick = { onSelect(option) },
-                    modifier = if (option == current) Modifier.focusRequester(currentFocus) else Modifier,
-                )
-            }
+            listOf(PhotoSearchMode.CONTEXT, PhotoSearchMode.DESCRIPTION, PhotoSearchMode.OCR, PhotoSearchMode.SPEECH)
+                .forEach { option ->
+                    SearchModeOption(
+                        mode = option,
+                        selected = option == current,
+                        onClick = { onSelect(option) },
+                        modifier = if (option == current) Modifier.focusRequester(currentFocus) else Modifier,
+                    )
+                }
         }
         // Lands on the current mode, so OK straight away keeps it and Up/Down pick a neighbour.
         LaunchedEffect(Unit) { currentFocus.requestFocus() }

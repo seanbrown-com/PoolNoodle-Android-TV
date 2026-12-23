@@ -133,4 +133,39 @@ data class ThemeTokens(
     val shapes: ThemeShapes,
     val spacing: ThemeSpacing,
     val focus: FocusStyle,
+    val videos: VideoColors = VideoColors(),
+)
+
+private const val VIDEO_CARD = 0xFF182332
+private const val VIDEO_PANEL = 0xFF152333
+private const val VIDEO_CONTROL = 0xFF283E53
+private const val VIDEO_LABEL = 0xFFF5F7FB
+private const val VIDEO_SCALE = 0xFFAFC5D6
+private const val VIDEO_DIVIDER = 0xFF365064
+private const val VIDEO_BAR = 0xFF65B4D8
+private const val VIDEO_HIGHLIGHT = 0xFF99F5DE
+private const val VIDEO_TRACK = 0xFF284356
+private const val VIDEO_ACTION = 0xFF243343
+private const val VIDEO_PLAY = 0xFF95E8D8
+private const val VIDEO_ON_PLAY = 0xFF0C2032
+private const val VIDEO_MAP_PANEL = 0xEF102338
+private const val VIDEO_PIN = 0xFF226A99
+
+/** The recording graph shares the color scale of the Home videos web timeline. */
+@Immutable
+data class VideoColors(
+    val card: Color = Color(VIDEO_CARD),
+    val panel: Color = Color(VIDEO_PANEL),
+    val control: Color = Color(VIDEO_CONTROL),
+    val label: Color = Color(VIDEO_LABEL),
+    val scale: Color = Color(VIDEO_SCALE),
+    val divider: Color = Color(VIDEO_DIVIDER),
+    val bar: Color = Color(VIDEO_BAR),
+    val highlight: Color = Color(VIDEO_HIGHLIGHT),
+    val track: Color = Color(VIDEO_TRACK),
+    val action: Color = Color(VIDEO_ACTION),
+    val play: Color = Color(VIDEO_PLAY),
+    val onPlay: Color = Color(VIDEO_ON_PLAY),
+    val mapPanel: Color = Color(VIDEO_MAP_PANEL),
+    val pin: Color = Color(VIDEO_PIN),
 )

@@ -66,7 +66,9 @@ class MediaSliderController(
     fun totalSlides(): Int = if (::config.isInitialized) config.items.size else 0
 
     fun onPlaybackStateChanged(playbackState: Int) {
-        if (playbackState == Player.STATE_ENDED && slideShowPlaying) {
+        if (playbackState != Player.STATE_ENDED) return
+        if (::config.isInitialized && config.controllerPlugins.any { it.onVideoEnded(this) }) return
+        if (slideShowPlaying) {
             if (reverseSlideShowDirection) goToPreviousAsset() else goToNextAsset()
         }
     }
@@ -145,7 +147,13 @@ class MediaSliderController(
         val count = pager.adapter?.count ?: 0
         if (count == 0) return
         val next = if (pager.currentItem < count - 1) pager.currentItem + 1 else 0
-        transitionAnimator.moveToPage(pager, next, config.effects.transition, config.effects.enableSlideAnimation)
+        goToAsset(next)
+    }
+
+    /** Select an asset without reordering the originating screen. */
+    fun goToAsset(index: Int) {
+        if (index !in 0 until totalSlides()) return
+        transitionAnimator.moveToPage(pager, index, config.effects.transition, config.effects.enableSlideAnimation)
         if (!isControllerVisible) restorePagerFocus()
     }
 

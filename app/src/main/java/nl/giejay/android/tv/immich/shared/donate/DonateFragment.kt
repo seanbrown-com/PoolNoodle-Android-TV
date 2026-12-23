@@ -27,7 +27,7 @@ class DonateFragment : GuidedStepSupportFragment() {
 
     override fun onCreateGuidance(savedInstanceState: Bundle?): GuidanceStylist.Guidance {
         val icon: Drawable =
-            requireContext().getDrawable(nl.giejay.android.tv.immich.R.drawable.icon)!!
+            requireContext().getDrawable(nl.giejay.android.tv.immich.R.drawable.poolnoodle)!!
         return GuidanceStylist.Guidance(
             getString(R.string.donation_title),
             getString(R.string.donation_subtitle),

@@ -69,9 +69,9 @@ class BentoHomeScreenTest {
         NavDestination(HomeSection.ALBUMS.name, R.string.albums),
         NavDestination(HomeSection.PHOTOS.name, R.string.photos),
         NavDestination(HomeSection.PEOPLE.name, R.string.people),
-        NavDestination(HomeSection.RANDOM.name, R.string.random),
+        NavDestination(HomeSection.FAVORITES.name, R.string.video_favorites),
         NavDestination(HomeSection.SEASONAL.name, R.string.seasonal),
-        NavDestination(HomeSection.FOLDERS.name, R.string.folders),
+        NavDestination(HomeSection.EVENTS.name, R.string.video_events),
         NavDestination(HomeSection.SETTINGS.name, R.string.settings),
     )
 
@@ -99,7 +99,7 @@ class BentoHomeScreenTest {
                 PersonModel(id = "p4", name = "Maya"),
             ),
         ),
-        HomeSectionState(sectionId = HomeSection.RANDOM.name, titleRes = HomeSection.RANDOM.titleRes),
+        HomeSectionState(sectionId = HomeSection.FAVORITES.name, titleRes = HomeSection.FAVORITES.titleRes),
         HomeSectionState(sectionId = HomeSection.SEASONAL.name, titleRes = HomeSection.SEASONAL.titleRes),
         HomeSectionState(
             sectionId = HomeSection.ALBUMS.name,
@@ -118,8 +118,8 @@ class BentoHomeScreenTest {
             ),
         ),
         HomeSectionState(
-            sectionId = HomeSection.FOLDERS.name,
-            titleRes = HomeSection.FOLDERS.titleRes,
+            sectionId = HomeSection.EVENTS.name,
+            titleRes = HomeSection.EVENTS.titleRes,
             subtitle = "/library/2025\n/library/2024\n/phone/camera",
         ),
         HomeSectionState(

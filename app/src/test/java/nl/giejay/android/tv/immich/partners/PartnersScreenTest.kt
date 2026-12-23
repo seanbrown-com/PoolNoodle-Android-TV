@@ -94,7 +94,7 @@ class PartnersScreenTest {
         }
 
         composeRule.onNodeWithText(
-            "No one is sharing their library with you. Partner sharing is set up in Immich's web interface.",
+            "No one is sharing their library with you. Partner sharing is set up in PoolNoodle's web interface.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("3 partners").assertDoesNotExist()
     }

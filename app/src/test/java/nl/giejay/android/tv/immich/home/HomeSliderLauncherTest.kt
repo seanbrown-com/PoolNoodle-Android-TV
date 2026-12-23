@@ -80,6 +80,25 @@ class HomeSliderLauncherTest {
     }
 
     @Test
+    fun playbackRestoresLastSelectionAndKeepsTheFullVideoGridAvailableToShuffle() {
+        val videos = (1..130).map { testAsset("v-$it", "VIDEO") }
+        var selection: String? = null
+        launcher.launch(videos, {}, "v-119", onAssetSelected = { selection = it })
+        val config = requireNotNull(sliderViewModel.configuration)
+        assertThat(config.playback.startPosition).isEqualTo(118)
+        assertThat(config.playback.autoHideControlsMs).isEqualTo(0)
+        assertThat(config.videoQueue?.autoplay).isFalse()
+        assertThat(config.items).hasSize(130)
+        config.onAssetSelected(config.items[119])
+        assertThat(selection).isEqualTo("v-120")
+        launcher.launch(videos, {}, shuffle = true)
+        val shuffled = requireNotNull(sliderViewModel.configuration)
+        assertThat(shuffled.videoQueue?.autoplay).isTrue()
+        assertThat(shuffled.videoQueue?.shuffle).isTrue()
+        assertThat(shuffled.items.map { it.mainItem.id }).isEqualTo(videos.map { it.id })
+    }
+
+    @Test
     fun launchVideoUsesApiKeyFromAppPreferences() {
         val assets = listOf(testAsset("vid-1", type = "VIDEO"))
 

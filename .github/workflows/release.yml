@@ -188,7 +188,7 @@ jobs:
           fi
 
           gh release create "$TAG_NAME" \
-            --title "Immich TV $VERSION_NAME" \
+            --title "PoolNoodle TV $VERSION_NAME" \
             --notes "$SIGNING_NOTE" \
             --target "$GITHUB_SHA" \
             --generate-notes \

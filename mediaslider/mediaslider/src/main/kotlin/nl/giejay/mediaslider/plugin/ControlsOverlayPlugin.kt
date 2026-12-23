@@ -1,19 +1,12 @@
 package nl.giejay.mediaslider.plugin
 
-import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.zeuskartik.mediaslider.R
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
@@ -21,14 +14,11 @@ import nl.giejay.mediaslider.model.SliderItemType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
 import nl.giejay.mediaslider.overlay.SliderStyle
 import nl.giejay.mediaslider.view.MediaSliderController
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 private const val BAR_BOTTOM_MARGIN_DP = 22
 private const val PROGRESS_HEIGHT_DP = 3
 private const val BAR_ELEVATION_DP = 24f
 private const val VIDEO_PROGRESS_POLL_MS = 500L
-private const val SECONDS_PER_MINUTE = 60L
 private const val MILLIS_PER_SECOND = 1_000L
 
 /**
@@ -42,7 +32,7 @@ class ControlsOverlayPlugin(
 ) : SliderViewPlugin, SliderControllerPlugin, SliderKeyEventPlugin {
 
     private var views: ControlsBarViews? = null
-    private var rootParent: ConstraintLayout? = null
+    private var captions: CaptionOverlay? = null
     private var currentConfig: MediaSliderConfiguration? = null
     private var currentController: MediaSliderController? = null
     private var currentItem: SliderItemViewHolder? = null
@@ -65,7 +55,6 @@ class ControlsOverlayPlugin(
 
     override fun attachView(rootView: ConstraintLayout) {
         handler = Handler(Looper.getMainLooper())
-        rootParent = rootView
         val context = rootView.context
         val built = ControlsPillFactory.build(context, SliderStyle(), onInteraction = ::rescheduleAutoHide)
         built.rootContainer.elevation = BAR_ELEVATION_DP * context.resources.displayMetrics.density
@@ -91,13 +80,20 @@ class ControlsOverlayPlugin(
         rootView.addView(built.progressTrack, trackParams)
         rootView.addView(built.rootContainer, barParams)
         wireButtonListeners(built)
+        captions = callbacks.captions?.let { loader ->
+            CaptionOverlay(
+                rootView, built, loader,
+                { currentController?.currentPlayer?.currentPosition },
+                ::syncBarState,
+            )
+        }
     }
 
     override fun onLoadConfig(context: SliderViewPluginContext, config: MediaSliderConfiguration) {
         currentConfig = config
         currentController = context.controller
         refreshAppearance()
-        updateBottomProgress(index = config.playback.startPosition, total = config.items.size)
+        views?.updateBottomProgress(config.playback.startPosition, config.items.size, callbacks.showProgressBar)
     }
 
     override fun onPageSettled(
@@ -112,7 +108,8 @@ class ControlsOverlayPlugin(
         currentItem = sliderItem
         currentIndex = sliderItemIndex
         isVideoItem = sliderItem.type == SliderItemType.VIDEO
-        updateBottomProgress(sliderItemIndex, config.items.size)
+        config.videoQueue?.selected(sliderItemIndex)
+        views?.updateBottomProgress(sliderItemIndex, config.items.size, callbacks.showProgressBar)
         syncBarState()
     }
 
@@ -144,6 +141,14 @@ class ControlsOverlayPlugin(
         cancelAutoHide()
     }
 
+    override fun onVideoEnded(controller: MediaSliderController): Boolean {
+        val queue = currentConfig?.videoQueue ?: return false
+        val target = if (queue.autoplay) currentConfig?.nextVideo(currentIndex) else null
+        if (target != null) controller.goToAsset(target)
+        else if (!controller.isControllerVisible) callbacks.onPlaybackFinished()
+        return true
+    }
+
     override fun onVideoStateChanged(isPlaying: Boolean, isMuted: Boolean) {
         syncPlayPauseIcon()
         views?.muteIcon?.setImageResource(if (isMuted) R.drawable.ic_slider_mute else R.drawable.ic_slider_unmute)
@@ -156,14 +161,18 @@ class ControlsOverlayPlugin(
     }
 
     override fun onKeyDown(event: KeyEvent, state: SliderKeyEventState): SliderKeyEventResult {
+        if (event.keyCode == KeyEvent.KEYCODE_CAPTIONS && event.repeatCount == 0 && captions?.toggle() == true) {
+            return SliderKeyEventResult.HANDLED_CONSUME
+        }
         currentController = state.controller
         currentConfig = state.config
         val visible = views?.rootContainer?.visibility == View.VISIBLE
-        if (visible) {
+        return if (visible) {
             rescheduleAutoHide()
-            return handleKeyWhenVisible(event)
+            handleKeyWhenVisible(event)
+        } else {
+            handleKeyWhenHidden(event)
         }
-        return handleKeyWhenHidden(event)
     }
 
     override fun onKeyUp(event: KeyEvent, state: SliderKeyEventState): SliderKeyEventResult =
@@ -245,6 +254,7 @@ class ControlsOverlayPlugin(
         syncBarState()
         v.rootContainer.visibility = View.VISIBLE
         currentController?.setControlsVisible(true)
+        callbacks.onVisibilityChanged(true)
         v.playPauseButton.requestFocus()
         if (isVideoItem) startVideoPolling()
         rescheduleAutoHide()
@@ -255,6 +265,7 @@ class ControlsOverlayPlugin(
         stopVideoPolling()
         views?.rootContainer?.visibility = View.GONE
         currentController?.setControlsVisible(false)
+        callbacks.onVisibilityChanged(false)
     }
 
     private fun wireButtonListeners(v: ControlsBarViews) {
@@ -273,14 +284,31 @@ class ControlsOverlayPlugin(
         }
         v.nextButton.setOnClickListener {
             rescheduleAutoHide()
-            currentController?.goToNextAsset()
+            val target = currentConfig?.takeIf { it.videoQueue?.shuffle == true }?.nextVideo(currentIndex)
+            if (target != null) currentController?.goToAsset(target) else currentController?.goToNextAsset()
         }
         v.muteButton.setOnClickListener {
             currentController?.toggleMute()
             rescheduleAutoHide()
         }
-        v.externalPlayerButton.setOnClickListener {
-            openInExternalPlayer(v.externalPlayerButton.context)
+        wireVideoActions(v)
+        v.seekBar.setOnSeekBarChangeListener(seekBarListener())
+    }
+
+    private fun wireVideoActions(v: ControlsBarViews) {
+        v.hideButton.setOnClickListener {
+            val id = currentItem?.mainItem?.id ?: return@setOnClickListener
+            val player = currentController?.currentPlayer
+            val resume = player?.playWhenReady == true
+            player?.pause()
+            callbacks.onHide?.invoke(id) {
+                if (resume && player === currentController?.currentPlayer) player.play()
+            }
+        }
+        v.autoplayButton.setOnClickListener {
+            val queue = currentConfig?.videoQueue ?: return@setOnClickListener
+            queue.autoplay = !queue.autoplay
+            syncBarState()
         }
         v.intervalButton.setOnClickListener {
             val current = currentConfig?.playback?.interval ?: ControlsIntervalCycler.PRESETS.first()
@@ -291,8 +319,14 @@ class ControlsOverlayPlugin(
             rescheduleAutoHide()
         }
         v.shuffleButton.setOnClickListener {
-            isShuffleActive = true
-            currentController?.shuffleItems()
+            val queue = currentConfig?.videoQueue
+            if (queue != null && isVideoItem) {
+                queue.shuffle = !queue.shuffle
+                syncBarState()
+            } else {
+                isShuffleActive = true
+                currentController?.shuffleItems()
+            }
             refreshAppearance()
             rescheduleAutoHide()
         }
@@ -312,7 +346,6 @@ class ControlsOverlayPlugin(
             hideControls()
             callbacks.onOpenOverlay()
         }
-        v.seekBar.setOnSeekBarChangeListener(seekBarListener())
     }
 
     private fun seekBarListener(): SeekBar.OnSeekBarChangeListener =
@@ -346,15 +379,16 @@ class ControlsOverlayPlugin(
             cfg?.playback?.interval ?: ControlsIntervalCycler.PRESETS.first(),
         )
         v.muteButton.visibility = if (isVideoItem) View.VISIBLE else View.GONE
-        val hasExternal = isVideoItem && !item?.url.isNullOrBlank()
-        v.externalPlayerButton.visibility = if (hasExternal) View.VISIBLE else View.GONE
+        syncQueueButtons(v)
         v.videoProgressRow.visibility = if (isVideoItem) View.VISIBLE else View.GONE
         v.detailsButton.visibility = if (callbacks.allowDetails) View.VISIBLE else View.GONE
         v.favoriteButton.visibility = if (callbacks.allowFavorite && !hasSecondary) View.VISIBLE else View.GONE
         v.overlayButton.visibility = if (callbacks.allowOverlayEditor) View.VISIBLE else View.GONE
         syncPlayPauseIcon()
         syncFavoriteIcon(item?.mainItem?.isFavorite == true)
-        wireFocusOrder(v, isVideoItem)
+        captions?.select(item?.mainItem?.id?.takeIf { isVideoItem })
+        captions?.style(cfg?.sliderStyle ?: SliderStyle())
+        v.wireFocusOrder(isVideoItem)
         refreshAppearance()
         if (isVideoItem && v.rootContainer.visibility == View.VISIBLE) {
             updateVideoProgress()
@@ -364,28 +398,16 @@ class ControlsOverlayPlugin(
         }
     }
 
-    private fun wireFocusOrder(v: ControlsBarViews, showSeekRow: Boolean) {
-        val rowButtons = listOf(
-            v.previousButton,
-            v.playPauseButton,
-            v.nextButton,
-            v.muteButton,
-            v.externalPlayerButton,
-            v.intervalButton,
-            v.shuffleButton,
-            v.detailsButton,
-            v.favoriteButton,
-            v.overlayButton,
-        ).filter { it.visibility == View.VISIBLE }
-
-        rowButtons.forEachIndexed { idx, btn ->
-            btn.nextFocusLeftId = rowButtons.getOrNull(idx - 1)?.id ?: btn.id
-            btn.nextFocusRightId = rowButtons.getOrNull(idx + 1)?.id ?: btn.id
-            btn.nextFocusUpId = if (showSeekRow) v.seekBar.id else btn.id
-            btn.nextFocusDownId = btn.id
+    private fun syncQueueButtons(v: ControlsBarViews) {
+        val queue = currentConfig?.videoQueue
+        v.autoplayButton.visibility = if (isVideoItem && queue != null) View.VISIBLE else View.GONE
+        v.hideButton.visibility = if (isVideoItem && callbacks.onHide != null) View.VISIBLE else View.GONE
+        v.intervalButton.visibility = if (isVideoItem && queue != null) View.GONE else View.VISIBLE
+        if (queue != null) {
+            isShuffleActive = queue.shuffle
+            v.shuffleButton.switchState(queue.shuffle, R.string.slider_controls_shuffle)
+            v.autoplayButton.switchState(queue.autoplay, R.string.slider_controls_autoplay)
         }
-        v.seekBar.nextFocusUpId = v.seekBar.id
-        v.seekBar.nextFocusDownId = v.playPauseButton.id
     }
 
     private fun syncPlayPauseIcon() {
@@ -414,60 +436,8 @@ class ControlsOverlayPlugin(
         ControlsPillFactory.applyStyle(v, style, isShuffleActive, isFav)
     }
 
-    private fun updateBottomProgress(index: Int, total: Int) {
-        val v = views ?: return
-        if (!callbacks.showProgressBar || total <= 1) {
-            v.progressTrack.visibility = View.GONE
-            return
-        }
-        v.progressTrack.visibility = View.VISIBLE
-        v.progressTrack.post {
-            val trackW = v.progressTrack.width
-            if (trackW > 0) {
-                val fraction = ((index + 1).coerceIn(1, total).toFloat() / total.toFloat())
-                v.progressFill.layoutParams = FrameLayout.LayoutParams(
-                    (trackW * fraction).toInt().coerceAtLeast(1),
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                )
-            }
-        }
-    }
-
     private fun updateVideoProgress() {
-        val v = views
-        val player = currentController?.currentPlayer
-        val duration = player?.contentDuration ?: 0L
-        if (v == null || player == null || duration <= 0L) return
-        val pos = player.currentPosition.coerceAtLeast(0L)
-        if (!isSeeking) {
-            val maxSec = (duration / MILLIS_PER_SECOND).toInt().coerceAtLeast(1)
-            if (v.seekBar.max != maxSec) v.seekBar.max = maxSec
-            v.seekBar.progress = (pos / MILLIS_PER_SECOND).toInt()
-        }
-        v.positionText.text = formatDuration(pos)
-        v.durationText.text = formatDuration(duration)
-    }
-
-    private fun formatDuration(ms: Long): String {
-        val totalSec = TimeUnit.MILLISECONDS.toSeconds(ms.coerceAtLeast(0L))
-        return String.format(
-            Locale.getDefault(),
-            "%d:%02d",
-            totalSec / SECONDS_PER_MINUTE,
-            totalSec % SECONDS_PER_MINUTE,
-        )
-    }
-
-    private fun openInExternalPlayer(context: Context) {
-        val url = currentItem?.url ?: return
-        val intent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(Uri.parse(url), "video/*") }
-        val chooser = Intent.createChooser(intent, context.getString(R.string.open_in_external_player))
-        if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(chooser)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.no_external_player_found, Toast.LENGTH_SHORT).show()
-        }
+        views?.renderProgress(currentController, isSeeking)
     }
 
     private fun rescheduleAutoHide() {
@@ -505,7 +475,8 @@ class ControlsOverlayPlugin(
         }
         handler = null
         views = null
-        rootParent = null
+        captions?.close()
+        captions = null
         currentController = null
         currentConfig = null
     }

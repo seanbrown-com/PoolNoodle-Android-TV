@@ -53,6 +53,8 @@ data class FolderPreviewAsset(
     val thumbnailUrl: String?,
     val isVideo: Boolean,
     val contentDescription: String,
+    val duration: String? = null,
+    val date: String? = null,
 )
 
 /** One-shot focus move the screen applies and then acknowledges with [FoldersAction.ConsumeFocusRequest]. */

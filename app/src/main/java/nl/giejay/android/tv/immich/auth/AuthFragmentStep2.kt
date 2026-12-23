@@ -45,7 +45,7 @@ class AuthFragmentStep2 : GuidedStepSupportFragment() {
     private var serverCheck: Job? = null
 
     override fun onCreateGuidance(savedInstanceState: Bundle?): GuidanceStylist.Guidance {
-        val icon: Drawable = requireContext().getDrawable(R.drawable.icon)!!
+        val icon: Drawable = requireContext().getDrawable(R.drawable.poolnoodle)!!
         return GuidanceStylist.Guidance(
             getString(R.string.app_name),
             getString(R.string.login_immich_description),
@@ -151,7 +151,7 @@ class AuthFragmentStep2 : GuidedStepSupportFragment() {
         PreferenceManager.save(DEBUG_MODE, debugMode)
         findNavController().navigate(
             AuthFragmentStep2Directions.actionGlobalHomeFragment(),
-            NavOptions.Builder().setPopUpTo(R.id.authFragment, true).build(),
+            NavOptions.Builder().setPopUpTo(R.id.nav_graph, false).build(),
         )
     }
 

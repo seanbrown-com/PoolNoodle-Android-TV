@@ -1,116 +1,71 @@
-# Immich Android TV
+# PoolNoodle for Android TV
 
-Immich is a self hosted backup solution for photos and videos. Current features include:
+Browse and play the videos on your [PoolNoodle server](https://github.com/seanbrown-com/pool-noodle)
+with a TV remote. This is a fork of [Immich Android TV](https://github.com/giejay/Immich-Android-TV).
+It retains the Immich API, Android package ID, deep links and preference keys for compatibility.
 
-- Upload and view videos and photos
-- Auto backup when the app is opened
-- Selective album(s) for backup
-- Multi-user support
-- Album and Shared albums
+## PoolNoodle TV sign-in
 
-More info here: https://github.com/immich-app/immich
+Use your PoolNoodle server address, account email and password. Sign-in goes directly to
+the server. The TV encrypts the returned session token with Android Keystore and discards
+the password when you leave the form. It keeps you signed in across restarts. To switch
+accounts or disconnect, open **Settings → Server & account → Sign out**. If the server
+was unreachable during sign-out, you can also revoke that session in the web app.
 
-## Compatibility
+For the local Docker test, debug builds on Android Studio emulators prefill
+`http://10.0.2.2:2284` (the host Mac). On physical TVs, use the reachable address of
+your server, preferably HTTPS. **Other sign-in options** opens the existing API key and
+phone flows. An API key is optional for email sign-in.
 
-This app is compatible with Immich server **v3.0.0 and newer**. Immich 3.0.0 introduced several
-breaking API changes (album asset loading via `search/metadata`, search visibility defaults,
-error response format); this app has been adapted accordingly. No additional API key permissions
-are required for v3 compared to earlier versions — the existing `asset.read`/`album.read`
-permissions listed below already cover the endpoints this app uses.
+## Home videos
 
-This Android TV app will allow you to view those uploaded photos and videos. Current features
-include:
+Pause on a video for 300 ms with the remote or a mouse to start a silent loop. Moving away stops it. OK opens normal playback. With an email session, TV uses the short clip from the Home videos index. When a clip is missing or you use an API key, TV streams the first six seconds of playback. If the server cannot play either, the thumbnail stays visible.
 
-| Features                                                                       | Status       |
-|:-------------------------------------------------------------------------------|--------------|
-| Sign in by phone (https://github.com/giejay/Immich-Android-TV-Authentication)  | Done         |
-| Sign in by entering API key                                                    | Done         |
-| Demo environment                                                               | Done         |
-| Album fetching + Lazy loading                                                  | Done         |
-| Showing the photos inside an album                                             | Done         |
-| Showing people, random, recent or seasonal photos                              | Done         |
-| Slideshow of the photos and videos with a configured interval                  | Done         |
-| Setting the app as the screensaver                                             | Done         |
-| Setting the albums to show in the screensaver                                  | Done         |
-| Configure the interval of the screensaver                                      | Done         |
-| Add generic sorting of albums and photos                                       | Done         |
-| Add sorting for specific album (select last item in row and press right again) | Done         |
-| Showing the 4K thumbnail instead of the full image to speed up loading         | Done         |
-| Showing the EXIF data and improving the slideshow view                         | Done         |
-| Configure whether to play sound with videos                                    | Done         |
-| Smarter merging of portrait photos (same people, same date, same city)         | Todo         |
-| Add transitions to slideshow                                                   | Done         |
-| Add places/tags view                                                           | Todo         |
-| Add background media playing info to screensaver                               | Todo         |
-| Casting capabilities                                                           | Out of scope |
-| Search photos and videos by context, file name, description, path, or OCR      | Done         |
-| Searching in and for albums                                                    | Todo         |
-| Dependency injection with Hilt/Dagger                                          | Todo         |
+**Search** combines Anything, Description, Text on Screen and Spoken Word in the field selector. Use an email session for indexed tags and dialogue. The timeline shows one bar per recording day with a year selector, a focus summary and previous and next arrows.
 
-## Required API Permissions
+**Map** uses the server’s map style and video markers. Press Left or Right to highlight a group, Up to zoom out, Down to zoom in, and OK to see its videos. Press Back to return to the same location, then Back again to return to the sidebar.
 
-When setting up your API key in Immich, make sure to grant the following permissions for the app to function properly:
+## Playback
 
-- `activity.read` - Read activity data
-- `album.download` - Download album content
-- `album.read` - Read album information
-- `archive.read` - Read archived items
-- `asset.download` - Download assets for viewing
-- `asset.read` - Read asset metadata
-- `asset.view` - View assets (photos/videos)
-- `face.read` - Read face detection data
-- `folder.read` - Read folder information
-- `library.read` - Read library information
-- `memory.read` - Read memory/moment data
-- `partner.read` - Read partner sharing data
-- `person.read` - Read person/people data
-- `session.read` - Read session information
-- `tag.asset` - Read asset tag associations
-- `tag.read` - Read tag information
-- `timeline.read` - Read timeline data
+Press OK to open the controls. Back closes them first. Press Back again to return to the
+last video you watched. CC toggles available subtitles. Hide archives the video after
+confirmation. You can restore it from Archive in the Immich web app.
 
-## Screenshots
+**Autoplay** continues through videos in the current selection. It starts off for an individual
+video and on for Play all and Shuffle all. **Shuffle** chooses the next video at random without
+repeating one in the same pass. Both switches apply to the current playback session.
 
-|   |   |   |
-|:-:|:-:|:-:|
-| ![Bento home](/screenshots/play-store-tv/01-home.png?raw=true "Bento home") | ![Albums](/screenshots/play-store-tv/02-albums.png?raw=true "Albums") | ![Album details](/screenshots/play-store-tv/03-album-details.png?raw=true "Album details") |
-| ![Slideshow](/screenshots/play-store-tv/04-slideshow.png?raw=true "Slideshow") | ![Photo details](/screenshots/play-store-tv/05-photo-details.png?raw=true "Photo details") | ![Overlay editor](/screenshots/play-store-tv/overlay-editor.png?raw=true "Overlay editor") |
-| ![Photos](/screenshots/play-store-tv/06-photos.png?raw=true "Photos") | ![Folders](/screenshots/play-store-tv/07-folders.png?raw=true "Folders") | ![Settings](/screenshots/play-store-tv/08-settings.png?raw=true "Settings") |
+## Build
 
-## Build steps
+Use JDK 21, the Android SDK with platform 37 and Build Tools 37.0.0.
 
-1. Clone project with `git clone --recurse git@github.com:giejay/Immich-Android-TV.git`
-2. Create an account at firebase and create a google-services.json file, or
-   `cp app/google-services.example app/google-services.json`
-3. copy app/strings_other.xml.example to app/src/main/res/values/strings_other.xml and modify
-   the address and API keys for your demo server.
-4. Build apk with `./gradlew assembleRelease`
+~~~sh
+git clone --branch codex/video-captions https://github.com/seanbrown-com/PoolNoodle-Android-TV.git
+cd PoolNoodle-Android-TV
+cp -n app/google-services.example app/google-services.json
+cp -n app/strings_other.xml.example app/src/main/res/values/strings-other.xml
+./gradlew :app:assembleDebug :app:testDebugUnitTest detekt
+~~~
 
-## Contributing & Pull Requests
+The APK is in **app/build/outputs/apk/debug**. Run
+**adb install -r -t app/build/outputs/apk/debug/PoolNoodle-TV-*.apk** with a single
+Android TV emulator or Fire TV connected. Debug and release builds use separate package IDs.
 
-Contributions are very welcome! Before opening a PR, please read [AGENTS.md](AGENTS.md) for the codebase conventions and keep the following expectations in mind:
+## Contributing
 
-- **AI-assisted coding is fine, vibe-coding is not.** I use AI myself to write code, so you are welcome to use it too — as long as you actually read, review, and understand every line you submit and can explain it during review.
-- **Run it locally first.** Build and run the app locally at least once (on an Android TV emulator or physical device) to verify your change works end-to-end.
-- **Tests are required for every feature and bug fix:**
-  - **Unit tests** (plain JVM JUnit tests and/or Robolectric tests) covering the new behavior or fix.
-  - **End-to-end tests** in [`e2e/`](e2e/README.md) covering the feature or fix.
-- **Everything must be green before opening the PR.** Run `./gradlew assembleDebug test detekt` and the `e2e/` suite locally, verify they pass, and add screenshots you made yourself (PNG) of every changed behaviour or bug fix to the PR description, uploaded to the `pr-screenshots` branch and linked by blob URL (see [AGENTS.md](AGENTS.md#pr-screenshots)).
+Read [AGENTS.md](AGENTS.md) and run the [end-to-end checks](e2e/README.md) before opening a
+[pull request](https://github.com/seanbrown-com/PoolNoodle-Android-TV/pulls).
+Use test footage for screenshots to protect your home videos.
 
-## Support the project
+## Credits
 
-You can support the project in several ways. The first one is by creating nice descriptive bug
-reports if you find any: https://github.com/giejay/Immich-Android-TV/issues/new/choose.
-<br><br>Even better is creating a PR: https://github.com/giejay/Immich-Android-TV/pulls.
-<br><br>
-Lastly, if you feel this Android TV app is a useful addition to the already great Immich app, you
-might consider buying me a coffee or a beer:
-
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/giejay)
+PoolNoodle builds on [giejay’s Immich Android TV](https://github.com/giejay/Immich-Android-TV)
+and [Immich](https://github.com/immich-app/immich). You can
+[support the original Android TV author](https://www.buymeacoffee.com/giejay).
 
 ## FAQ
 
-#### I'n not able to set the app as a screensaver
+#### How do I set the app as a screensaver?
 
 1. Enable development mode on the device (click the build number or "Android TV OS Build" 7 times in
    the System->About settings).

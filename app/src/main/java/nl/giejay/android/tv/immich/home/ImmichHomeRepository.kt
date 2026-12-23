@@ -4,7 +4,6 @@ import arrow.core.Either
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import nl.giejay.android.tv.immich.api.ApiClient
-import nl.giejay.android.tv.immich.folders.leafFolderPaths
 import nl.giejay.android.tv.immich.shared.prefs.AppPreferences
 import nl.giejay.android.tv.immich.shared.prefs.ContentType
 import javax.inject.Inject
@@ -12,11 +11,11 @@ import javax.inject.Provider
 import javax.inject.Singleton
 
 private const val RECENT_HOME_LIMIT = 20
-private const val FOLDER_PREVIEW_LIMIT = 3
 
 @Singleton
 class ImmichHomeRepository @Inject constructor(
     private val apiClientProvider: Provider<ApiClient>,
+    private val videoLibrary: VideoLibraryRepository,
     private val preferences: AppPreferences,
 ) : HomeRepository {
 
@@ -30,23 +29,21 @@ class ImmichHomeRepository @Inject constructor(
             val albumsDeferred = async { client.listAlbums() }
             val peopleDeferred = async { client.listPeople() }
             val recentDeferred = async {
-                client.recentAssets(page = 1, pageCount = RECENT_HOME_LIMIT, contentType = ContentType.ALL)
+                client.recentAssets(page = 1, pageCount = RECENT_HOME_LIMIT, contentType = ContentType.VIDEO)
             }
-            val randomDeferred = async {
-                client.listAssets(page = 1, pageCount = 1, random = true, contentType = ContentType.IMAGE)
+            val favoritesDeferred = async {
+                client.listAssets(page = 1, pageCount = 1, isFavorite = true, contentType = ContentType.VIDEO)
             }
             val seasonalDeferred = async {
-                client.similarAssets(page = 1, pageCount = 1, contentType = ContentType.IMAGE)
+                videoLibrary.seasonalPreview()
             }
-            val foldersDeferred = async { client.listFolderPaths() }
 
             val memories = memoriesDeferred.await()
             val albums = albumsDeferred.await()
             val people = peopleDeferred.await()
             val recent = recentDeferred.await()
-            val random = randomDeferred.await()
+            val favorites = favoritesDeferred.await()
             val seasonal = seasonalDeferred.await()
-            val folders = foldersDeferred.await()
 
             val results = listOf(memories, albums, people, recent)
             val firstError = results.firstNotNullOfOrNull { it.leftOrNull() }
@@ -55,16 +52,14 @@ class ImmichHomeRepository @Inject constructor(
             } else {
                 Either.Right(
                     HomeSnapshot(
-                        memories = memories.getOrNull().orEmpty(),
+                        memories = memories.getOrNull().orEmpty().map { memory ->
+                            memory.copy(assets = memory.assets.filter { it.type == "VIDEO" })
+                        }.filter { it.assets.isNotEmpty() },
                         albums = albums.getOrNull().orEmpty().sortedByDescending { it.updatedAt },
                         people = people.getOrNull().orEmpty(),
                         recentAssets = recent.getOrNull()?.assets.orEmpty(),
-                        randomAssets = random.getOrNull()?.assets.orEmpty(),
-                        seasonalAssets = seasonal.getOrNull()?.assets.orEmpty(),
-                        folderPaths = folders.getOrNull()
-                            ?.let(::leafFolderPaths)
-                            ?.take(FOLDER_PREVIEW_LIMIT)
-                            .orEmpty(),
+                        favoritesAssets = favorites.getOrNull()?.assets.orEmpty(),
+                        seasonalAssets = seasonal,
                     ),
                 )
             }

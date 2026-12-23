@@ -1,4 +1,11 @@
-Feature: Sign in by API key
+Feature: Sign in
+
+  Scenario: Remember a password session when Android restarts the app
+    Given the app starts unauthenticated
+    When I sign in with the test account
+    Then I land on the home screen
+    When I reopen the TV app without launch credentials
+    Then I land on the home screen
 
   Scenario: Connect the Android TV app using server URL and API key
     Given the app starts unauthenticated

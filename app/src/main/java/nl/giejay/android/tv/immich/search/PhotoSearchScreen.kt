@@ -126,11 +126,12 @@ private fun SearchHeader(state: PhotoSearchUiState) {
 private fun SearchStatus(state: PhotoSearchUiState, onSuggestion: (String) -> Unit) {
     when {
         state.invalidDate -> SearchLabel(stringResource(R.string.search_invalid_date))
-        state.error != null -> SearchLabel(state.error)
+        state.error != null -> SearchLabel(state.error.ifBlank { stringResource(R.string.video_unavailable) })
         state.loading && state.assets.isEmpty() -> SearchLabel(stringResource(R.string.search_loading))
         state.searched && state.assets.isEmpty() -> SearchLabel(stringResource(R.string.search_no_results))
         state.searched -> SearchLabel(resultSummary(state), Modifier.testTag("photo_search_summary"))
-        else -> SearchSuggestions(onSuggestion)
+        state.filters.mode == PhotoSearchMode.CONTEXT -> SearchSuggestions(onSuggestion)
+        else -> SearchLabel(stringResource(state.filters.mode.description))
     }
 }
 

@@ -6,6 +6,7 @@ import nl.giejay.mediaslider.overlay.SliderStyle
 import nl.giejay.mediaslider.plugin.SliderControllerPlugin
 import nl.giejay.mediaslider.plugin.SliderKeyEventPlugin
 import nl.giejay.mediaslider.plugin.SliderViewPlugin
+import nl.giejay.mediaslider.plugin.VideoQueue
 import nl.giejay.mediaslider.util.LoadMore
 
 /** Full configuration for a [nl.giejay.mediaslider.view.MediaSliderView] session. */
@@ -16,6 +17,8 @@ class MediaSliderConfiguration(
     var items: List<SliderItemViewHolder> = emptyList(),
     var loadMore: LoadMore? = null,
     var onAssetSelected: (SliderItemViewHolder) -> Unit = {},
+    val videoQueue: VideoQueue? = null,
+    val onAssetHidden: (String) -> Unit = {},
     var overlay: OverlayLayout = OverlayLayout(),
     var sliderStyle: SliderStyle = SliderStyle(),
     var controllerPlugins: List<SliderControllerPlugin> = emptyList(),

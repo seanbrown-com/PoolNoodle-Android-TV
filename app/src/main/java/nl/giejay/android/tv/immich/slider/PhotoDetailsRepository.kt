@@ -7,6 +7,7 @@ import nl.giejay.android.tv.immich.api.model.Asset
 data class PhotoDetailsRaw(
     val asset: Asset,
     val albums: List<Album>,
+    val heading: VideoHeading? = null,
 )
 
 interface PhotoDetailsRepository {

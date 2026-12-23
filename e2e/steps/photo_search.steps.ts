@@ -1,7 +1,5 @@
 import { Given, Then, When } from '@cucumber/cucumber'
-import { $ } from '@wdio/globals'
-import { Key } from '@giejay/android-e2e-runner/keys'
-import { byTag, byText, byTextStartingWith, dpadSelect, isFocusedOn, pressKey, waitForVisible } from '@giejay/android-e2e-runner/ui'
+import { byTag, byText, dpadSelect, isFocusedOn, waitForVisible } from '@giejay/android-e2e-runner/ui'
 import assert from 'node:assert/strict'
 import { immichUrl, seedAlbumWithPhotos } from '../support/immich.js'
 import { locatePhoto } from '../support/places.js'
@@ -18,21 +16,15 @@ When('I open Search from the navigation rail', async () => {
   await waitForVisible(byTag('photo_search_query'))
 })
 
-async function enterFileName(fileName: string): Promise<void> {
+When('I open the search mode menu', async () => {
   await dpadSelect(byTag('photo_search_in'))
-  await dpadSelect(byTextStartingWith('File name'))
-  const querySelector = byTag('photo_search_query')
-  await dpadSelect(querySelector)
-  const query = await $(querySelector)
-  await query.setValue(fileName)
-  if (await browser.isKeyboardShown()) await pressKey(Key.Back)
-}
-
-When('I search for the file name {string}', async (fileName: string) => {
-  await enterFileName(fileName)
 })
 
-When('I type the file name {string} without submitting', enterFileName)
+When('I include photos in the results', async () => {
+  await dpadSelect(byTag('photo_search_filter_MEDIA'))
+  await dpadSelect(byText('All media'))
+  await dpadSelect(byTag('photo_search_sheet_show'))
+})
 
 Then('the seeded photo appears in the search results', async function (this: ImmichWorld) {
   await waitForVisible(seededResult(this))

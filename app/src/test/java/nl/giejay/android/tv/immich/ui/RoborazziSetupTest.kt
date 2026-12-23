@@ -26,7 +26,7 @@ class RoborazziSetupTest {
             setBackgroundColor(Color.BLACK)
             addView(
                 TextView(activity).apply {
-                    text = "Immich TV"
+                    text = "PoolNoodle"
                     setTextColor(Color.WHITE)
                 },
             )

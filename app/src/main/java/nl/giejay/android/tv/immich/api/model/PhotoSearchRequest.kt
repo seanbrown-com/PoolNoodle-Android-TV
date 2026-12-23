@@ -7,6 +7,7 @@ data class PhotoSearchRequest(
     val page: Int = 1,
     val size: Int = 50,
     val query: String? = null,
+    val maxDistance: Double? = null,
     val originalFileName: String? = null,
     val description: String? = null,
     val originalPath: String? = null,
@@ -18,4 +19,7 @@ data class PhotoSearchRequest(
     val state: String? = null,
     val city: String? = null,
     val type: String? = null,
+    @kotlinx.serialization.Transient val spoken: String? = null,
+    @kotlinx.serialization.Transient val visualComplete: Boolean = false,
+    @kotlinx.serialization.Transient val before: Long? = null,
 )

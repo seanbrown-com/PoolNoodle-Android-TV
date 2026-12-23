@@ -146,6 +146,15 @@ class AlbumDetailsViewModel @Inject constructor(
 
     fun currentAssets(): List<Asset> = loadState.value.assets
 
+    fun removeVideo(id: String): String? {
+        val state = loadState.value
+        val index = state.assets.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        val remaining = state.assets.filterNot { it.id == id }
+        loadState.value = state.copy(assets = remaining)
+        return remaining.getOrNull(index.coerceAtMost(remaining.lastIndex))?.id
+    }
+
     suspend fun loadMoreAssetsForSlider(): Pair<List<Asset>, Boolean> {
         val params = paramsFlow.value
         val settings = activeSettings

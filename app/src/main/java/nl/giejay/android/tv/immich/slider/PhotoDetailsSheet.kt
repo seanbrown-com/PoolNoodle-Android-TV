@@ -64,7 +64,6 @@ fun PhotoDetailsSheet(
     state: PhotoDetailsUiState,
     onResume: () -> Unit,
     onOpenAlbum: (PhotoDetailAlbum) -> Unit,
-    onShowFolder: (String) -> Unit,
     onOpenPerson: (PhotoDetailPerson) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,7 +109,6 @@ fun PhotoDetailsSheet(
                 resumeRequester = resumeRequester,
                 onResume = onResume,
                 onOpenAlbum = onOpenAlbum,
-                onShowFolder = onShowFolder,
                 onOpenPerson = onOpenPerson,
             )
         }
@@ -120,7 +118,7 @@ fun PhotoDetailsSheet(
 @Composable
 private fun DetailsHeader(state: PhotoDetailsUiState) {
     val colors = ImmichTheme.colors
-    val subtitle = listOf(state.fileName, state.counterText)
+    val subtitle = listOf(state.heading?.subtitle ?: state.fileName, state.counterText)
         .filter { it.isNotBlank() }
         .joinToString(" · ")
     Row(
@@ -130,7 +128,7 @@ private fun DetailsHeader(state: PhotoDetailsUiState) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.details_title),
+                text = state.heading?.title ?: stringResource(R.string.details_title),
                 style = ImmichTheme.typography.title,
                 color = colors.onSurface,
             )
@@ -329,7 +327,6 @@ private fun DetailsActions(
     resumeRequester: FocusRequester,
     onResume: () -> Unit,
     onOpenAlbum: (PhotoDetailAlbum) -> Unit,
-    onShowFolder: (String) -> Unit,
     onOpenPerson: (PhotoDetailPerson) -> Unit,
 ) {
     FlowRow(
@@ -350,13 +347,6 @@ private fun DetailsActions(
                 label = stringResource(R.string.details_open_album),
                 onClick = { onOpenAlbum(firstAlbum) },
                 modifier = Modifier.testTag("details_open_album_button"),
-            )
-        }
-        state.folderPath?.takeIf { it.isNotBlank() }?.let { path ->
-            TvPillButton(
-                label = stringResource(R.string.details_show_folder),
-                onClick = { onShowFolder(path) },
-                modifier = Modifier.testTag("details_show_folder_button"),
             )
         }
         state.people.firstOrNull()?.let { firstPerson ->

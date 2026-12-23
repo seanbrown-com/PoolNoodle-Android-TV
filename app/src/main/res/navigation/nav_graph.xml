@@ -155,6 +155,11 @@
 
     <fragment
         android:id="@+id/authFragment"
+        android:name="nl.giejay.android.tv.immich.auth.EmailLoginFragment"
+        android:label="@string/sign_in" />
+
+    <fragment
+        android:id="@+id/legacyAuthFragment"
         android:name="nl.giejay.android.tv.immich.auth.AuthFragmentStep1"
         android:label="Authentication">
         <action

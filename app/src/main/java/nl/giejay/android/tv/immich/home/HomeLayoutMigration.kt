@@ -15,11 +15,11 @@ object HomeLayoutMigration {
         val seen = LinkedHashSet<HomeSection>()
         val cleaned = mutableListOf<HomeSectionSetting>()
         for (item in saved) {
-            if (seen.add(item.section)) {
+            if (item.section in HomeLayoutDefaults.available && seen.add(item.section)) {
                 cleaned += if (item.section.canHide) item else item.copy(visible = true)
             }
         }
-        val missing = HomeSection.entries
+        val missing = HomeLayoutDefaults.available
             .filterNot { seen.contains(it) }
             .map { HomeSectionSetting(section = it, visible = true) }
         if (missing.isEmpty()) return cleaned

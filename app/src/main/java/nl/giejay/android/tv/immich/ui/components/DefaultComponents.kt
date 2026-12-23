@@ -1,6 +1,7 @@
 package nl.giejay.android.tv.immich.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -43,7 +43,6 @@ private const val SELECTED_BADGE_SIZE_DP = 26
 private const val SELECTED_BADGE_ICON_DP = 14
 private const val SELECTED_BADGE_BORDER_DP = 2
 private const val SELECTED_BADGE_INSET_DP = 4
-private const val CARD_SCRIM_ALPHA = 0.82f
 private const val NAV_ICON_SIZE_DP = 19
 private const val NAV_ACTIVE_ALPHA = 0.14f
 
@@ -58,46 +57,26 @@ object DefaultThemeComponents : ThemeComponents {
     ) {
         val colors = ImmichTheme.colors
         val spacing = ImmichTheme.spacing
-        Box(
-            modifier = modifier
-                .aspectRatio(CARD_ASPECT_RATIO)
-                .tvSelectable(
-                    shape = ImmichTheme.shapes.card,
-                    selected = model.selected,
-                    onFocusChanged = { if (it) onFocus() },
-                    onClick = onClick,
-                )
-                .background(colors.surface),
+        val interactions = remember { MutableInteractionSource() }
+        Column(
+            modifier.tvSelectable(
+                shape = ImmichTheme.shapes.card,
+                selected = model.selected,
+                interactions = interactions,
+                onFocusChanged = { if (it) onFocus() },
+                onClick = onClick,
+            ).background(colors.surface),
         ) {
-            ImmichAsyncImage(
-                url = model.thumbnailUrl,
-                contentDescription = model.title,
-                fallbackLabel = model.title,
-                modifier = Modifier.fillMaxSize(),
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, colors.background.copy(alpha = CARD_SCRIM_ALPHA)),
-                        ),
-                    ),
-            )
-            MediaCardBadge(
-                model = model,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(spacing.xs),
-            )
-            MediaCardCaption(
-                title = model.title,
-                subtitle = model.subtitle,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(spacing.sm),
-            )
+            Box(Modifier.fillMaxWidth().aspectRatio(CARD_ASPECT_RATIO)) {
+                ImmichAsyncImage(
+                    url = model.thumbnailUrl,
+                    contentDescription = model.title,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                model.previewAssetId?.let { TilePreview(it, interactions) }
+                MediaCardBadge(model, Modifier.align(Alignment.TopEnd).padding(spacing.xs))
+            }
+            MediaCardCaption(model.title, model.subtitle, Modifier.fillMaxWidth().padding(spacing.sm))
         }
     }
 
@@ -264,7 +243,6 @@ private fun MediaCardBadge(
     val topBadge = when {
         model.selected -> "✓"
         model.badge != null -> model.badge
-        model.isVideo -> "VIDEO"
         model.isFavorite -> "★"
         else -> null
     } ?: return

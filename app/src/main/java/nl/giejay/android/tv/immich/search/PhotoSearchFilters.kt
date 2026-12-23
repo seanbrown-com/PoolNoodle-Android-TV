@@ -8,6 +8,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
+private const val SMART_DISTANCE = 0.93
+
 /** Which Immich field the query searches; the order is the order shown in the Search in menu. */
 enum class PhotoSearchMode(
     @StringRes val title: Int,
@@ -40,6 +42,7 @@ enum class PhotoSearchMode(
         R.drawable.ic_bento_description,
     ),
     OCR(R.string.search_ocr, R.string.search_mode_ocr_desc, R.string.search_hint_ocr, R.drawable.ic_bento_text),
+    SPEECH(R.string.video_speech, R.string.speech_description, R.string.speech_hint, R.drawable.ic_bento_speech),
 }
 
 enum class SearchMedia(@StringRes val title: Int, val apiType: String?) {
@@ -57,11 +60,11 @@ data class PhotoSearchFilters(
     val country: String = "",
     val state: String = "",
     val city: String = "",
-    val media: SearchMedia = SearchMedia.ALL,
+    val media: SearchMedia = SearchMedia.VIDEO,
 ) {
     fun hasActiveFilters() =
         people.isNotEmpty() || from.isNotBlank() || to.isNotBlank() || country.isNotBlank() ||
-            state.isNotBlank() || city.isNotBlank() || media != SearchMedia.ALL
+            state.isNotBlank() || city.isNotBlank() || media != SearchMedia.VIDEO
 
     fun request(zone: ZoneId): PhotoSearchRequest {
         val start = from.trim().takeIf(String::isNotEmpty)?.let(LocalDate::parse)
@@ -71,9 +74,11 @@ data class PhotoSearchFilters(
         val query = text.trim().takeIf(String::isNotEmpty)
         return PhotoSearchRequest(
             query = query.takeIf { mode == PhotoSearchMode.CONTEXT },
+            maxDistance = SMART_DISTANCE.takeIf { query != null && mode == PhotoSearchMode.CONTEXT },
             originalFileName = query.takeIf { mode == PhotoSearchMode.FILE_NAME },
             description = query.takeIf { mode == PhotoSearchMode.DESCRIPTION },
             originalPath = query.takeIf { mode == PhotoSearchMode.FOLDER },
+            spoken = query.takeIf { mode == PhotoSearchMode.SPEECH },
             ocr = query.takeIf { mode == PhotoSearchMode.OCR },
             personIds = people.map(UUID::toString).ifEmpty { null },
             takenAfter = start?.atStartOfDay(zone)?.toInstant()?.toString(),

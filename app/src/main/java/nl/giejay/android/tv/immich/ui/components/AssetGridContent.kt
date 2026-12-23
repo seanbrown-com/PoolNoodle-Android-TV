@@ -23,17 +23,20 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filter
 import nl.giejay.android.tv.immich.R
 import nl.giejay.android.tv.immich.album.details.AssetDayGroup
+import nl.giejay.android.tv.immich.home.recordingMinWidth
 import nl.giejay.android.tv.immich.ui.theme.ImmichTheme
 
-private const val ASSET_GRID_COLUMNS = 6
 private const val PREFETCH_THRESHOLD = 12
 
 /**
- * Reusable day-grouped square asset grid with optional full-width header, near-end pagination,
+ * Reusable day-grouped asset grid with optional full-width header, near-end pagination,
  * and focus restoration for a specific asset (e.g. when returning from the photo slider).
  */
 @Composable
@@ -46,7 +49,6 @@ fun AssetGridContent(
     modifier: Modifier = Modifier,
     focusedAssetId: String? = null,
     onFocusedAssetConsumed: () -> Unit = {},
-    columns: Int = ASSET_GRID_COLUMNS,
     firstItemRequester: FocusRequester? = null,
     headerContent: (@Composable () -> Unit)? = null,
 ) {
@@ -74,7 +76,6 @@ fun AssetGridContent(
     )
 
     AssetGridBody(
-        columns = columns,
         gridState = gridState,
         spacing = spacing,
         modifier = modifier,
@@ -89,11 +90,10 @@ fun AssetGridContent(
  * Renders the 2D grid layout:
  * 1. An optional full-width header slot (e.g. hero banner / action bar).
  * 2. Section date headers for each day group.
- * 3. Individual square asset thumbnail tiles wired to focus requesters.
+ * 3. Individual asset thumbnail tiles wired to focus requesters.
  */
 @Composable
 private fun AssetGridBody(
-    columns: Int,
     gridState: LazyGridState,
     spacing: nl.giejay.android.tv.immich.ui.theme.ThemeSpacing,
     modifier: Modifier,
@@ -103,15 +103,15 @@ private fun AssetGridBody(
     onClickAsset: (String) -> Unit,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = GridCells.Adaptive(recordingMinWidth),
         state = gridState,
         modifier = modifier.testTag("asset_grid"),
         contentPadding = PaddingValues(
             top = spacing.screenVertical,
             bottom = spacing.screenVertical,
         ),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         if (headerContent != null) {
             item(key = "grid_header", span = { GridItemSpan(maxLineSpan) }) {
@@ -177,14 +177,15 @@ private fun AssetGridFocusRestoration(
     requesters: Map<String, FocusRequester>,
     onFocusedAssetConsumed: () -> Unit,
 ) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(focusedAssetId, dayGroups) {
         val targetId = focusedAssetId ?: return@LaunchedEffect
         val flatIndex = findFlatIndex(dayGroups, targetId, hasHeader = hasHeader)
         if (flatIndex >= 0) {
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
             gridState.scrollToItem(flatIndex)
             withFrameNanos { }
-            runCatching { requesters[targetId]?.requestFocus() }
-            onFocusedAssetConsumed()
+            if (requesters[targetId]?.requestFocus() == true) onFocusedAssetConsumed()
         }
     }
 }

@@ -13,12 +13,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import nl.giejay.mediaslider.config.MediaSliderConfiguration
 import nl.giejay.mediaslider.config.PlaybackConfig
+import nl.giejay.mediaslider.model.MetaDataType
 import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.model.SliderItemType
 import nl.giejay.mediaslider.model.SliderItemViewHolder
+import nl.giejay.mediaslider.overlay.OverlayField
+import nl.giejay.mediaslider.overlay.OverlayLayout
+import nl.giejay.mediaslider.overlay.OverlayZone
+import nl.giejay.mediaslider.plugin.CaptionCue
+import nl.giejay.mediaslider.plugin.OverlayViewPlugin
 import nl.giejay.mediaslider.plugin.ControlsOverlayCallbacks
 import nl.giejay.mediaslider.plugin.ControlsOverlayPlugin
 import nl.giejay.mediaslider.plugin.SliderViewPluginContext
+import nl.giejay.mediaslider.plugin.VideoQueue
 import nl.giejay.mediaslider.view.MediaSliderController
 import org.junit.Before
 import org.junit.Test
@@ -161,6 +168,40 @@ class ControlsOverlayPluginTest {
     }
 
     @Test
+    fun captionsKeyAndPillToggleTheSameTrackAndClearWhenMovingToAPhoto() {
+        val item = SliderItemViewHolder(
+            SliderItem(
+                id = "movie",
+                url = "https://example.com/movie.mp4",
+                type = SliderItemType.VIDEO,
+                orientation = 0,
+                metaData = emptyMap(),
+                thumbnailUrl = null,
+                isPanorama = false,
+            ),
+        )
+        val callbacks = ControlsOverlayCallbacks(
+            captions = { if (it == "movie") listOf(CaptionCue(0, 2000, "Hello")) else emptyList() },
+        )
+        val (screen, playback) = setupWithCallbacks(callbacks, item)
+        val button = screen.findViewById<View>(R.id.slider_ctrl_captions)
+        val main = Shadows.shadowOf(Looper.getMainLooper())
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (button.visibility != View.VISIBLE && System.nanoTime() < until) {
+            main.idle()
+            Thread.yield()
+        }
+        assertThat(button.visibility).isEqualTo(View.VISIBLE)
+        assertThat(screen.findViewById<View>(R.id.slider_ctrl_mute).nextFocusRightId).isEqualTo(button.id)
+        assertThat(dispatchKey(playback, KeyEvent.KEYCODE_CAPTIONS)).isTrue()
+        assertThat(button.isSelected).isTrue()
+        button.performClick()
+        assertThat(button.isSelected).isFalse()
+        playback.configureController(config.items.first(), 0)
+        assertThat(button.visibility).isEqualTo(View.GONE)
+    }
+
+    @Test
     fun screensaverModeLeavesCenterUnhandledAndTogglesControlsOnUpDownForImages() {
         val (screensaverRoot, screensaverController) = setupWithCallbacks(
             ControlsOverlayCallbacks(
@@ -263,6 +304,64 @@ class ControlsOverlayPluginTest {
         assertThat(bar.isShown).isFalse()
     }
 
+    @Test
+    fun videoMenusStayOpenUntilBackAndExposeQueueAndArchiveActionsInOrder() {
+        var hidden: String? = null
+        var finished = false
+        val queue = VideoQueue()
+        val (screen, playback) = setupWithCallbacks(
+            ControlsOverlayCallbacks(onHide = { id, _ -> hidden = id }, onPlaybackFinished = { finished = true }),
+            SliderItemViewHolder(SliderItem("clip", "video", SliderItemType.VIDEO, 0, emptyMap(), null, false)),
+            queue,
+        )
+        dispatchKey(playback, KeyEvent.KEYCODE_DPAD_CENTER)
+        val shuffle = screen.findViewById<View>(R.id.slider_ctrl_shuffle)
+        val autoplay = screen.findViewById<View>(R.id.slider_ctrl_autoplay)
+        val favorite = screen.findViewById<View>(R.id.slider_ctrl_favorite)
+        assertThat(shuffle.nextFocusRightId).isEqualTo(autoplay.id)
+        assertThat(favorite.nextFocusRightId).isEqualTo(R.id.slider_ctrl_hide)
+        screen.findViewById<View>(favorite.nextFocusRightId).performClick()
+        assertThat(hidden).isEqualTo("clip")
+        shuffle.performClick()
+        autoplay.performClick()
+        assertThat(queue.shuffle).isTrue()
+        assertThat(queue.autoplay).isTrue()
+        assertThat(autoplay.isSelected).isTrue()
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(8L, TimeUnit.SECONDS)
+        assertThat(autoplay.isShown).isTrue()
+        playback.onPlaybackStateChanged(androidx.media3.common.Player.STATE_ENDED)
+        assertThat(finished).isFalse()
+        assertThat(dispatchKey(playback, KeyEvent.KEYCODE_BACK)).isTrue()
+        assertThat(playback.isControllerVisible).isFalse()
+        playback.onPlaybackStateChanged(androidx.media3.common.Player.STATE_ENDED)
+        assertThat(finished).isTrue()
+    }
+
+    @Test
+    fun viewerMetadataIsVisibleOnlyWhenTheTransportBarIsOpen() {
+        val overlay = OverlayViewPlugin()
+        val viewer = MediaSliderConfiguration(
+            items = config.items,
+            videoQueue = VideoQueue(),
+            controllerPlugins = listOf(plugin, overlay),
+            overlay = OverlayLayout(
+                zones = mapOf(OverlayZone.BOTTOM_RIGHT to listOf(OverlayField(MetaDataType.MEDIA_COUNT))),
+            ),
+        )
+        controller.initialize(viewer)
+        val context = SliderViewPluginContext(root.context, root, controller, CoroutineScope(Job())) {
+            viewer.items.first()
+        }
+        overlay.attachView(root)
+        val container = root.getChildAt(root.childCount - 1)
+        overlay.onLoadConfig(context, viewer)
+        assertThat(container.visibility).isEqualTo(View.GONE)
+        plugin.showControls()
+        assertThat(container.visibility).isEqualTo(View.VISIBLE)
+        plugin.hideControls()
+        assertThat(container.visibility).isEqualTo(View.GONE)
+    }
+
     private fun setupWithCallbacks(
         callbacks: ControlsOverlayCallbacks,
         item: SliderItemViewHolder = SliderItemViewHolder(
@@ -276,6 +375,7 @@ class ControlsOverlayPluginTest {
                 isPanorama = false,
             ),
         ),
+        queue: VideoQueue? = null,
     ): Pair<ConstraintLayout, MediaSliderController> {
         val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
         val testRoot = ConstraintLayout(activity)
@@ -290,7 +390,8 @@ class ControlsOverlayPluginTest {
         val testPlugin = ControlsOverlayPlugin(callbacks)
         val testConfig = MediaSliderConfiguration(
             items = listOf(item),
-            playback = PlaybackConfig(interval = 5, autoHideControlsMs = 5_000L),
+            videoQueue = queue,
+            playback = PlaybackConfig(interval = 5, autoHideControlsMs = if (queue == null) 5_000L else 0L),
             viewPlugins = listOf(testPlugin),
             controllerPlugins = listOf(testPlugin),
             keyEventPlugins = listOf(testPlugin),

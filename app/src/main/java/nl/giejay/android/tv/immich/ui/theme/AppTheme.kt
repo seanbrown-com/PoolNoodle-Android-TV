@@ -9,12 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import nl.giejay.android.tv.immich.ui.components.LocalTilePreviews
+import nl.giejay.android.tv.immich.ui.components.TilePreviews
 import nl.giejay.mediaslider.overlay.SliderStyle
 
 @Immutable
@@ -27,6 +30,8 @@ data class MediaCardModel(
     val selected: Boolean = false,
     val isVideo: Boolean = false,
     val isFavorite: Boolean = false,
+    // Memory cards use a memory ID for navigation and the first recording for their cover.
+    val previewAssetId: String? = id.takeIf { isVideo },
 )
 
 @Immutable
@@ -63,6 +68,7 @@ data class HomeSectionState(
     val people: List<PersonModel> = emptyList(),
     /** Optional backdrop thumbnail url for bottom bento tiles. */
     val backdropUrl: String? = null,
+    val backdropVideoId: String? = null,
     /** Small accent badge, e.g. Recent's "+12 this week". */
     val badgeCount: Int? = null,
     /** Whether the screen saver tile's switch is on. */
@@ -187,7 +193,7 @@ fun ImmichTvTheme(
         outline = theme.tokens.colors.border,
         error = theme.tokens.colors.danger,
     )
-    CompositionLocalProvider(LocalAppTheme provides theme) {
+    CompositionLocalProvider(LocalAppTheme provides theme, LocalTilePreviews provides remember { TilePreviews() }) {
         MaterialTheme(
             colorScheme = materialScheme,
         ) {

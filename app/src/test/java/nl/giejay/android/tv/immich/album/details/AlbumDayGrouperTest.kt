@@ -30,6 +30,7 @@ class AlbumDayGrouperTest {
                 id = "2",
                 type = "VIDEO",
                 isFavorite = true,
+                duration = "00:12:34.5",
                 exifInfo = AssetExifInfo(
                     city = "Longs Peak",
                     country = "USA",
@@ -61,6 +62,7 @@ class AlbumDayGrouperTest {
         assertThat(groups[0].placeLabel).isEqualTo("Longs Peak")
         assertThat(groups[0].items.map { it.id }).containsExactly("1", "2").inOrder()
         assertThat(groups[0].items[1].isVideo).isTrue()
+        assertThat(groups[0].items[1].duration).isEqualTo("00:12:34.5")
         assertThat(groups[0].items[1].isFavorite).isTrue()
 
         assertThat(groups[1].dateLabel).isEqualTo("Sunday 18 June")

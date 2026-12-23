@@ -70,10 +70,11 @@ fun Modifier.tvSelectable(
     focusBorderColor: Color? = null,
     onFocusChanged: (Boolean) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
+    interactions: MutableInteractionSource? = null,
     onClick: () -> Unit,
 ): Modifier = composed {
     val tokens = ImmichTheme.tokens
-    val interactionSource = remember { MutableInteractionSource() }
+    val interactionSource = interactions ?: remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     LaunchedEffect(isFocused) {

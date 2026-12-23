@@ -61,7 +61,12 @@ class PhotoSearchViewModel @Inject constructor(
         val updated = updateFilters(previous)
         mutableState.update { it.copy(filters = updated, invalidDate = false) }
         if (previous != updated) {
-            if (updated.text.isBlank() && !updated.hasActiveFilters()) resetResults() else scheduleSearch()
+            if (previous.mode != updated.mode) resetResults()
+            if (updated.text.isBlank() && (!updated.hasActiveFilters() || updated.mode == PhotoSearchMode.SPEECH)) {
+                resetResults()
+            } else {
+                scheduleSearch()
+            }
         }
     }
 
@@ -114,6 +119,7 @@ class PhotoSearchViewModel @Inject constructor(
 
     fun submit() {
         pendingSearch?.cancel()
+        if (state.value.filters.run { mode == PhotoSearchMode.SPEECH && text.isBlank() }) return resetResults()
         val request = validRequest() ?: return
         searchJob?.cancel()
         activeRequest = request
@@ -121,13 +127,18 @@ class PhotoSearchViewModel @Inject constructor(
         load(request)
     }
 
-    fun restoreFocusTo(assetId: String) {
-        pendingSearch?.cancel()
+    fun restoreFocusTo(assetId: String?) {
+        if (assetId != null) pendingSearch?.cancel()
         mutableState.update { it.copy(returningAssetId = assetId) }
     }
 
-    fun clearRestoredFocus() {
-        mutableState.update { it.copy(returningAssetId = null) }
+    fun remove(id: String) {
+        mutableState.update { state ->
+            val index = state.assets.indexOfFirst { it.id == id }
+            if (index < 0) return@update state
+            val assets = state.assets.filterNot { it.id == id }
+            state.copy(assets = assets, returningAssetId = assets.getOrNull(index.coerceAtMost(assets.lastIndex))?.id)
+        }
     }
 
     fun loadMore() {
@@ -158,6 +169,7 @@ class PhotoSearchViewModel @Inject constructor(
             result.fold(
                 { error -> mutableState.update { it.copy(error = error, loading = false) } },
                 { result ->
+                    activeRequest = request.copy(before = result.before, visualComplete = result.visualComplete)
                     mutableState.update {
                         it.copy(
                             assets = (it.assets + result.items).distinctBy(Asset::id),

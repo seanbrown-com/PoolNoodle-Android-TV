@@ -252,7 +252,6 @@ private fun LazyListScope.timelineMosaicItems(
                 TimelineMosaicRow(
                     row = item,
                     hostName = state.hostName,
-                    apiKey = state.apiKey,
                     loadEdited = state.loadEdited,
                     forceOriginalVideo = state.forceOriginalVideo,
                     gapDp = MOSAIC_GAP_DP,

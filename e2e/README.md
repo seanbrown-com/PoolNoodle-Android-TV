@@ -1,6 +1,24 @@
-# Immich Android TV End-to-End Tests
+# PoolNoodle Android TV end-to-end tests
 
 Black-box Appium + WebdriverIO + Cucumber scenarios driven by [`@giejay/android-e2e-runner`](https://github.com/giejay/android-e2e-runner) against an isolated Immich server stack (`docker-compose.e2e.yml`).
+
+## Playback controls and return focus
+
+On a signed-in emulator using English labels, open a video grid and focus a recording
+with at least a minute of playback. Set ANDROID_SERIAL and run **python3 e2e/playback.py**.
+It checks the initial overlays, opens the controls, waits past the former timeout, tests
+Shuffle and Autoplay, cancels Hide and verifies both Back presses. It saves no screenshots,
+video titles or identifiers. For automatic advancement, start on a shorter clip and run
+**python3 e2e/playback.py --advance** with another clip following it in the same row.
+Use clips over 15 seconds long for this mode to allow time for UI inspection.
+
+## Video card layout
+
+On a signed-in emulator, open a video-only grid at the top of its first row with known durations and filenames. Set `ANDROID_SERIAL` and run `python3 e2e/video_cards.py`. Repeat on Timeline, Seasonal, Concerts, search results and albums. This checks the preview aspect ratio, duration placement and text below the picture without saving images or filenames.
+
+## Local preview check
+
+For an existing, signed-in PoolNoodle TV emulator, focus a video on Timeline with a second video directly to its right. Choose two recordings that visibly move in the first six seconds. With ADB on your path and `ANDROID_SERIAL` pointing to that emulator, run `python3 e2e/tile_previews.py`. This check uses Python 3 and ADB only. It samples both pictures in memory, presses Right, then checks that playback changes tiles. It leaves the second tile selected and keeps the library and account intact.
 
 ## Prerequisites
 

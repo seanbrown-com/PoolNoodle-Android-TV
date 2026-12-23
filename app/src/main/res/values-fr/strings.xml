@@ -100,10 +100,10 @@
     <string name="metadata">Métadonnées</string>
 
     <!-- Screensaver  -->
-    <string name="screensaver_set">Définir Immich comme écran de veille</string>
+    <string name="screensaver_set">Définir PoolNoodle comme écran de veille</string>
     <string name="screensaver_set_select_albums_first">Veuillez d’abord définir les albums à afficher !</string>
     <string name="screensaver_not_possible_title">Impossible de définir l’écran de veille</string>
-    <string name="screensaver_not_possible">Impossible de démarrer l’écran de veille pour Immich en raison d’un nom d’hôte ou d’une clé d’API invalide</string>
+    <string name="screensaver_not_possible">Impossible de démarrer l’écran de veille pour PoolNoodle en raison d’un nom d’hôte ou d’une clé d’API invalide</string>
     <string name="close">Fermer</string>
     <string name="interval">Intervalle</string>
     <string name="screensaver_interval_desc">Intervalle de l’écran de veille</string>
@@ -123,10 +123,10 @@
     <string name="slide_new_asset_in_desc">Faire glisser le nouvel élément lors de la transition</string>
     <string name="set_albums_screensaver">Définir les albums à afficher dans l’écran de veille</string>
     <string name="set_albums_screensaver_desc">Définir les albums à afficher dans l’écran de veille</string>
-    <string name="set_albums_screensaver_error">Définissez les albums Immich à afficher dans les paramètres de l’écran de veille</string>
+    <string name="set_albums_screensaver_error">Définissez les albums PoolNoodle à afficher dans les paramètres de l’écran de veille</string>
     <string name="set_people_screensaver">Définir les personnages pour afficher dans l’économiseur d’écran</string>
     <string name="set_people_screensaver_desc">Définir les personnages pour afficher dans l’économiseur d’écran</string>
-    <string name="set_people_screensaver_error">Réglez les personnes Immich pour qu’elles apparaissent dans les paramètres de l’économiseur d’écran</string>
+    <string name="set_people_screensaver_error">Réglez les personnes PoolNoodle pour qu’elles apparaissent dans les paramètres de l’économiseur d’écran</string>
     <string name="customize_metadata">Personnaliser les métadonnées</string>
     <string name="configure_metadata_screensaver">Configurer ce qui doit être affiché dans l’écran de veille</string>
     <string name="include_videos">Inclure les vidéos</string>
@@ -219,19 +219,19 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">Se connecter avec une clé d’API</string>
-    <string name="auth_sign_in_by_api_key_desc">Connectez-vous à votre instance Immich en saisissant votre clé d’API.</string>
+    <string name="auth_sign_in_by_api_key_desc">Connectez-vous à votre instance PoolNoodle en saisissant votre clé d’API.</string>
     <string name="auth_sign_in_by_phone">Se connecter avec un téléphone</string>
-    <string name="auth_sign_in_by_phone_desc">Connectez-vous à votre instance Immich en scannant un code QR avec votre téléphone. Remarque : cela fonctionne uniquement si votre serveur Immich est accessible depuis Internet (pas avec des adresses IP locales/privées).</string>
+    <string name="auth_sign_in_by_phone_desc">Connectez-vous à votre instance PoolNoodle en scannant un code QR avec votre téléphone. Remarque : cela fonctionne uniquement si votre serveur PoolNoodle est accessible depuis Internet (pas avec des adresses IP locales/privées).</string>
     <string name="auth_demo_mode">Mode démo</string>
-    <string name="auth_demo_mode_desc">Se connecter à une instance Immich de démonstration.</string>
+    <string name="auth_demo_mode_desc">Se connecter à une instance PoolNoodle de démonstration.</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">Connectez-vous à votre serveur Immich ou essayez une démo.</string>
+    <string name="login_immich_description">Connectez-vous à votre serveur PoolNoodle ou essayez une démo.</string>
     <string name="server_url_hint">URL du serveur (http[s]://…)</string>
     <string name="disable_ssl_verification">Désactiver la vérification SSL</string>
     <string name="disable_ssl_verification_desc">À utiliser uniquement si vous rencontrez des problèmes avec des certificats autosignés !</string>
     <string name="debug_mode">Mode débogage</string>
-    <string name="debug_mode_desc">Activez cette option si vous rencontrez des problèmes pour récupérer les données Immich.</string>
+    <string name="debug_mode_desc">Activez cette option si vous rencontrez des problèmes pour récupérer les données PoolNoodle.</string>
     <string name="submit">Envoyer</string>
     <string name="enter_server_url">Veuillez saisir une URL de serveur (https://…)</string>
     <string name="enter_api_key">Veuillez saisir une clé d’API ; si vous l’avez déjà saisie, essayez de la sélectionner à nouveau et d’appuyer sur Entrée/OK, pas sur Retour (désolé).</string>
@@ -243,7 +243,7 @@
     <string name="invalid_server_url_or_api_key">URL du serveur ou clé d’API invalide, essayez de scanner à nouveau !</string>
     <string name="could_not_fetch_qr">Impossible de récupérer le code QR : %1$s</string>
     <string name="could_not_fetch_qr_short">Impossible de récupérer le code QR</string>
-    <string name="could_not_load_assets">Impossible de charger les éléments depuis Immich</string>
+    <string name="could_not_load_assets">Impossible de charger les éléments depuis PoolNoodle</string>
 
     <!-- Albums ordering -->
     <string name="albums_order_asset_count">Nombre d’éléments</string>
@@ -315,7 +315,7 @@
     <string name="search_file_name">Nom de fichier</string>
     <string name="search_description">Description</string>
     <string name="search_folder">Dossier</string>
-    <string name="search_ocr">Texte dans la photo</string>
+    <string name="search_ocr">Texte à l’écran</string>
     <string name="search_all_media">Tous les médias</string>
     <string name="search_videos">Vidéos</string>
     <string name="search_media">Média</string>
@@ -330,10 +330,10 @@
     <string name="search_key_ok">OK</string>
     <string name="search_press_ok_to_type">pour saisir</string>
     <string name="search_mode_selected">Sélectionné</string>
-    <string name="search_mode_context_desc">Recherche intelligente. Décrivez le contenu de la photo.</string>
+    <string name="search_mode_context_desc">Recherche intelligente. Décrivez le contenu de la vidéo.</string>
     <string name="search_mode_file_name_desc">Une partie du nom, comme IMG_2041 ou .mp4</string>
     <string name="search_mode_folder_desc">Une partie du chemin, comme Vacances/2023</string>
-    <string name="search_mode_description_desc">Les légendes ajoutées dans Immich</string>
+    <string name="search_mode_description_desc">Les légendes ajoutées dans PoolNoodle</string>
     <string name="search_mode_ocr_desc">Les mots visibles sur l’image : panneaux, billets, lettres</string>
     <string name="search_hint_context">Décrivez une photo, ex. « chien sur la plage »</string>
     <string name="search_hint_file_name">Une partie du nom de fichier, ex. IMG_2041</string>
@@ -392,7 +392,26 @@
     <string name="image_cache_size">Taille du cache d’images</string>
     <string name="image_cache_size_desc">Espace maximal utilisé pour conserver les photos téléchargées sur cet appareil. S’applique au prochain démarrage complet de l’application (fermez-la complètement ou redémarrez la TV) ; une réduction vide alors le cache. Par défaut : 250 MB.</string>
     <string name="server_check_in_progress">Vérification du serveur…</string>
-    <string name="server_check_not_immich">Cette adresse a répondu, mais pas comme un serveur Immich. Utilisez l’adresse du serveur sans chemin, par exemple https://immich.example.org</string>
+    <string name="server_check_not_immich">Cette adresse a répondu, mais pas comme un serveur PoolNoodle. Utilisez l’adresse du serveur sans chemin, par exemple https://immich.example.org</string>
     <string name="server_check_http_error">Le serveur a répondu à /api/server/ping par l’erreur %1$d. Vérifiez l’adresse et votre proxy inverse.</string>
     <string name="server_check_unreachable">Impossible de joindre le serveur. Vérifiez l’adresse, votre réseau et le réglage de vérification SSL.</string>
+    <string name="video_speech">Paroles</string>
+    <string name="speech_description">Mots prononcés dans les vidéos sous-titrées</string>
+    <string name="speech_hint">Un mot ou une phrase</string>
+    <string name="video_map">Carte</string>
+    <string name="map_no_locations">Aucune vidéo géolocalisée.</string>
+    <string name="map_unavailable">Fond de carte indisponible</string>
+    <string name="map_groups">◀  ▶    Changer de groupe</string>
+    <string name="map_zoom">▲  Zoom arrière     ▼  Zoom avant</string>
+    <string name="map_select">OK  Voir les vidéos     Retour  Menu</string>
+    <string name="map_location">%1$s · %2$d vidéos</string>
+    <string name="map_group">Groupe %1$d sur %2$d</string>
+    <string name="recording_title">Vidéos personnelles</string>
+    <string name="recording_summary">%1$d vidéos · %2$d jours de tournage</string>
+    <string name="recording_date">%1$s · %2$d vidéos</string>
+    <string name="recording_all">Tout</string>
+    <string name="recording_clear">Effacer</string>
+    <string name="recording_previous">Précédent</string>
+    <string name="recording_next">Suivant</string>
+    <string name="recording_year">Année</string>
 </resources>

@@ -67,7 +67,7 @@
     <string name="albums">Álbumes</string>
     <string name="timeline">Cronología</string>
     <string name="partners">Compañeros</string>
-    <string name="partners_empty">Nadie comparte su biblioteca contigo. Compartir con compañeros se configura en la interfaz web de Immich.</string>
+    <string name="partners_empty">Nadie comparte su biblioteca contigo. Compartir con compañeros se configura en la interfaz web de PoolNoodle.</string>
     <string name="this_month">Este mes</string>
     <string name="today">Hoy</string>
     <string name="yesterday">Ayer</string>
@@ -101,10 +101,10 @@
     <string name="metadata">Metadatos</string>
 
     <!-- Screensaver  -->
-    <string name="screensaver_set">Establecer Immich como salvapantallas</string>
+    <string name="screensaver_set">Establecer PoolNoodle como salvapantallas</string>
     <string name="screensaver_set_select_albums_first">¡Primero elige los álbumes que quieres mostrar!</string>
     <string name="screensaver_not_possible_title">No se puede establecer el salvapantallas</string>
-    <string name="screensaver_not_possible">No se ha podido iniciar el salvapantallas de Immich porque el nombre de host o la clave de API no son válidos</string>
+    <string name="screensaver_not_possible">No se ha podido iniciar el salvapantallas de PoolNoodle porque el nombre de host o la clave de API no son válidos</string>
     <string name="close">Cerrar</string>
     <string name="interval">Intervalo</string>
     <string name="screensaver_interval_desc">Intervalo del salvapantallas</string>
@@ -122,10 +122,10 @@
     <string name="slide_new_asset_in_desc">Hace entrar el nuevo elemento deslizándolo durante la transición</string>
     <string name="set_albums_screensaver">Elegir álbumes del salvapantallas</string>
     <string name="set_albums_screensaver_desc">Elige los álbumes que se muestran en el salvapantallas</string>
-    <string name="set_albums_screensaver_error">Elige en los ajustes del salvapantallas los álbumes de Immich que quieres mostrar</string>
+    <string name="set_albums_screensaver_error">Elige en los ajustes del salvapantallas los álbumes de PoolNoodle que quieres mostrar</string>
     <string name="set_people_screensaver">Elegir personas del salvapantallas</string>
     <string name="set_people_screensaver_desc">Elige las personas que se muestran en el salvapantallas</string>
-    <string name="set_people_screensaver_error">Elige en los ajustes del salvapantallas las personas de Immich que quieres mostrar</string>
+    <string name="set_people_screensaver_error">Elige en los ajustes del salvapantallas las personas de PoolNoodle que quieres mostrar</string>
     <string name="customize_metadata">Personalizar metadatos</string>
     <string name="configure_metadata_screensaver">Configura qué se muestra en el salvapantallas</string>
     <string name="include_videos">Incluir vídeos</string>
@@ -230,19 +230,19 @@
 
     <!-- Auth step 1 -->
     <string name="auth_sign_in_by_api_key">Iniciar sesión con clave de API</string>
-    <string name="auth_sign_in_by_api_key_desc">Inicia sesión en tu instancia de Immich introduciendo tu clave de API.</string>
+    <string name="auth_sign_in_by_api_key_desc">Inicia sesión en tu instancia de PoolNoodle introduciendo tu clave de API.</string>
     <string name="auth_sign_in_by_phone">Iniciar sesión con el teléfono</string>
-    <string name="auth_sign_in_by_phone_desc">Inicia sesión en tu instancia de Immich escaneando un código QR con el teléfono. Nota: solo funciona si tu servidor de Immich es accesible desde Internet (no con direcciones IP locales o privadas).</string>
+    <string name="auth_sign_in_by_phone_desc">Inicia sesión en tu instancia de PoolNoodle escaneando un código QR con el teléfono. Nota: solo funciona si tu servidor de PoolNoodle es accesible desde Internet (no con direcciones IP locales o privadas).</string>
     <string name="auth_demo_mode">Modo de demostración</string>
-    <string name="auth_demo_mode_desc">Inicia sesión en una instancia de demostración de Immich.</string>
+    <string name="auth_demo_mode_desc">Inicia sesión en una instancia de demostración de PoolNoodle.</string>
 
     <!-- Auth step 2 (GuidedStep) -->
-    <string name="login_immich_description">Inicia sesión en tu servidor de Immich o prueba la demostración.</string>
+    <string name="login_immich_description">Inicia sesión en tu servidor de PoolNoodle o prueba la demostración.</string>
     <string name="server_url_hint">URL del servidor (http[s]://…)</string>
     <string name="disable_ssl_verification">Desactivar verificación SSL</string>
     <string name="disable_ssl_verification_desc">¡Usa esto solo si tienes problemas con certificados autofirmados!</string>
     <string name="debug_mode">Modo de depuración</string>
-    <string name="debug_mode_desc">Actívalo si tienes problemas para obtener los datos de Immich.</string>
+    <string name="debug_mode_desc">Actívalo si tienes problemas para obtener los datos de PoolNoodle.</string>
     <string name="submit">Enviar</string>
     <string name="enter_server_url">Introduce la URL del servidor (https://…)</string>
     <string name="enter_api_key">Introduce una clave de API. Si ya la has introducido, vuelve a seleccionarla y pulsa Intro/OK, no Atrás (lo sentimos).</string>
@@ -254,7 +254,7 @@
     <string name="invalid_server_url_or_api_key">La URL del servidor o la clave de API no son válidas. ¡Vuelve a escanear el código!</string>
     <string name="could_not_fetch_qr">No se ha podido obtener el código QR: %1$s</string>
     <string name="could_not_fetch_qr_short">No se ha podido obtener el código QR</string>
-    <string name="could_not_load_assets">No se han podido cargar los elementos de Immich</string>
+    <string name="could_not_load_assets">No se han podido cargar los elementos de PoolNoodle</string>
 
     <!-- Albums ordering -->
     <string name="albums_order_asset_count">Número de elementos</string>
@@ -328,7 +328,7 @@
     <string name="image_cache_size">Tamaño de la caché de imágenes</string>
     <string name="image_cache_size_desc">Espacio máximo para guardar en este dispositivo las fotos descargadas. Se aplica la próxima vez que la app arranque desde cero (ciérrala del todo o reinicia la tele); si lo reduces, la caché se vacía en ese momento. Predeterminado: 250 MB.</string>
     <string name="server_check_in_progress">Comprobando el servidor…</string>
-    <string name="server_check_not_immich">Esta dirección respondió, pero no como un servidor Immich. Usa la dirección del servidor sin ruta, por ejemplo https://immich.example.org</string>
+    <string name="server_check_not_immich">Esta dirección respondió, pero no como un servidor PoolNoodle. Usa la dirección del servidor sin ruta, por ejemplo https://immich.example.org</string>
     <string name="server_check_http_error">El servidor respondió a /api/server/ping con el error %1$d. Revisa la dirección y tu proxy inverso.</string>
     <string name="server_check_unreachable">No se pudo conectar con el servidor. Revisa la dirección, tu red y el ajuste de verificación SSL.</string>
 </resources>

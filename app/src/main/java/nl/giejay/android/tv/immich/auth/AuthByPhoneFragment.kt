@@ -115,7 +115,7 @@ class AuthByPhoneFragment : Fragment() {
                 PreferenceManager.save(HOST_NAME, config.configuration.host)
                 findNavController.navigate(
                     AuthByPhoneFragmentDirections.actionGlobalHomeFragment(),
-                    NavOptions.Builder().setPopUpTo(R.id.authFragment, true)
+                    NavOptions.Builder().setPopUpTo(R.id.nav_graph, false)
                         .build()
                 )
             } else {

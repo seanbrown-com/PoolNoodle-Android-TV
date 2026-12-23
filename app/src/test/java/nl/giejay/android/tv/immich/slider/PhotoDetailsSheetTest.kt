@@ -62,7 +62,6 @@ class PhotoDetailsSheetTest {
     fun rendersMetadataSectionsAndTriggersActionCallbacksAndMatchesScreenshot() {
         var resumed = false
         val openedAlbums = mutableListOf<PhotoDetailAlbum>()
-        val openedFolders = mutableListOf<String>()
         val openedPeople = mutableListOf<PhotoDetailPerson>()
 
         composeRule.setContent {
@@ -71,7 +70,6 @@ class PhotoDetailsSheetTest {
                     state = richState(),
                     onResume = { resumed = true },
                     onOpenAlbum = { openedAlbums += it },
-                    onShowFolder = { openedFolders += it },
                     onOpenPerson = { openedPeople += it },
                 )
             }
@@ -86,12 +84,11 @@ class PhotoDetailsSheetTest {
 
         composeRule.onNodeWithTag("details_resume_button").performClick()
         composeRule.onNodeWithTag("details_open_album_button").performClick()
-        composeRule.onNodeWithTag("details_show_folder_button").performClick()
+        composeRule.onNodeWithTag("details_show_folder_button").assertDoesNotExist()
         composeRule.onNodeWithTag("details_more_person_button").performClick()
 
         assertThat(resumed).isTrue()
         assertThat(openedAlbums).containsExactly(PhotoDetailAlbum("alb-1", "Summer in Italy"))
-        assertThat(openedFolders).containsExactly("/2023/07/Italy")
         assertThat(openedPeople.map { it.name }).containsExactly("Emma")
     }
 
@@ -105,7 +102,6 @@ class PhotoDetailsSheetTest {
                     state = richState(),
                     onResume = {},
                     onOpenAlbum = {},
-                    onShowFolder = {},
                     onOpenPerson = {},
                 )
             }

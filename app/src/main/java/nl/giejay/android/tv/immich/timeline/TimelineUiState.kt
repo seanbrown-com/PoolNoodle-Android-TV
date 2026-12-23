@@ -8,7 +8,6 @@ import nl.giejay.android.tv.immich.api.model.TimeBucketSummary
 data class TimelineUiState(
     val partnerName: String? = null,
     val hostName: String = "",
-    val apiKey: String = "",
     val loadEdited: Boolean = false,
     val forceOriginalVideo: Boolean = false,
     val buckets: List<TimeBucketSummary> = emptyList(),

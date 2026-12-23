@@ -133,7 +133,7 @@ class PeopleScreenTest {
         composeRule.onNodeWithText("1,204 photos").assertIsDisplayed()
         composeRule.onNodeWithTag("people_unnamed_tile").assertIsDisplayed()
         composeRule.onNodeWithText("Unnamed").assertIsDisplayed()
-        composeRule.onNodeWithText("2 faces · name them in Immich").assertIsDisplayed()
+        composeRule.onNodeWithText("2 faces · name them in PoolNoodle").assertIsDisplayed()
 
         composeRule.onNodeWithTag("people_sort_NAME_ASC").performClick()
         composeRule.onNodeWithTag("people_show_hidden").performClick()
