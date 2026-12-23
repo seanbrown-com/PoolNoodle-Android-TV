@@ -12,8 +12,14 @@ def adb(*args):
 
 
 def screen():
-    data = adb("exec-out", "uiautomator", "dump", "/dev/tty")
-    return list(ET.fromstring(data[:data.index(b"</hierarchy>") + len(b"</hierarchy>")]).iter("node"))
+    # During a player transition UIAutomator can briefly report a null root.
+    for _ in range(3):
+        data = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+        tree, closing, _ = data.partition(b"</hierarchy>")
+        if closing:
+            return list(ET.fromstring(tree + closing).iter("node"))
+        time.sleep(0.5)
+    raise AssertionError("No UI hierarchy from the TV emulator")
 
 
 def tag(node):
@@ -67,10 +73,13 @@ def run(advance):
     cards = [tag(n) for n in grid if tag(n).startswith(("asset_tile_", "photo_search_result_"))]
     expected = cards[cards.index(selected) + 1] if advance else selected
     press("DPAD_CENTER")
-    time.sleep(1)
+    # Pause so the changing seek bar does not keep UIAutomator waiting for idle.
+    time.sleep(5)
     if not advance:
         initial = screen()
         assert not controls(initial) and not counter(initial), "Unexpected transport or metadata"
+    press("DPAD_CENTER")
+    time.sleep(1)
     press("DPAD_CENTER")
     nodes = wait_for(controls)
     ids = [tag(n) for n in nodes if tag(n).startswith("slider_ctrl_")]
@@ -81,10 +90,24 @@ def run(advance):
     if advance:
         before = counter(nodes)
         assert before, "Enable the item counter in the overlay settings for this check"
-        press(*(["DPAD_RIGHT"] * (ids.index("slider_ctrl_autoplay") - ids.index(focused(nodes)))))
+        distance = ids.index("slider_ctrl_autoplay") - ids.index(focused(nodes))
+        press(*(["DPAD_RIGHT"] * distance))
         assert focused(screen()) == "slider_ctrl_autoplay"
         press("DPAD_CENTER")
-        wait_for(lambda n: counter(n) == (before[0] + 1, before[1]), timeout=120)
+        enabled = screen()
+        assert any(n.get("content-desc") == "Autoplay on" for n in enabled)
+        press(*(["DPAD_LEFT"] * distance))
+        assert focused(screen()) == "slider_ctrl_play_pause"
+        tile = next(n for n in grid if tag(n) == selected)
+        duration = next(n.get("text") for n in tile.iter()
+                        if re.fullmatch(r"\d+:\d+(?::\d+)?", n.get("text", "")))
+        seconds = 0
+        for component in duration.split(":"):
+            seconds = seconds * 60 + int(component)
+        press("DPAD_CENTER")
+        time.sleep(seconds + 3)
+        press("DPAD_CENTER")
+        wait_for(lambda n: counter(n) == (before[0] + 1, before[1]))
     else:
         time.sleep(7)
         assert controls(screen()), "Controls timed out"
