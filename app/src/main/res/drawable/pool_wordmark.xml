@@ -1,0 +1,29 @@
+<!-- PoolNoodle lettering for launchers that display only the banner. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="101dp"
+    android:height="17dp"
+    android:viewportWidth="242"
+    android:viewportHeight="40">
+    <path
+        android:strokeColor="#0B2948"
+        android:strokeWidth="6.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M4,33 V6 H13 C24.5,6 24.5,22 13,22 H4
+            M29,24 A9.2,9.5 0,1 1,47.4,24 A9.2,9.5 0,1 1,29,24 Z
+            M56.5,24 A9.2,9.5 0,1 1,74.9,24 A9.2,9.5 0,1 1,56.5,24 Z
+            M85,5 V33
+            M97,33 V6 L117,33 V6
+            M127,24 A9.2,9.5 0,1 1,145.4,24 A9.2,9.5 0,1 1,127,24 Z
+            M154.5,24 A9.2,9.5 0,1 1,172.9,24 A9.2,9.5 0,1 1,154.5,24 Z
+            M182,24 A9.2,9.5 0,1 1,200.4,24 A9.2,9.5 0,1 1,182,24 Z
+            M200.4,5 V33
+            M211.5,5 V33" />
+    <path
+        android:strokeColor="#0B2948"
+        android:strokeWidth="5.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M221,23 H239 C239,11 221,10 221,24 C221,34 231,36.5 237,31.5" />
+</vector>
