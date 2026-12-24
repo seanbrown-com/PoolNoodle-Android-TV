@@ -29,16 +29,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -64,7 +56,8 @@ internal fun EmailLoginScreen(
     val space = ImmichTheme.spacing
     val colors = ImmichTheme.colors
     val type = ImmichTheme.typography
-    val initial = remember { FocusRequester() }
+    val focus = remember { LoginFocus() }
+    val address = state.server.ifBlank { defaultHost }
     // Android TV's floating keyboard reports a visible IME but reserves zero pixels for it.
     val floating = WindowInsets.isImeVisible && WindowInsets.ime.getBottom(LocalDensity.current) == 0
     Row(
@@ -91,22 +84,28 @@ internal fun EmailLoginScreen(
             if (!floating) Text(stringResource(title), style = type.display, color = colors.onSurface)
             if (state.connected) {
                 Text(state.server, style = type.subtitle, color = colors.muted)
-                TvPillButton(stringResource(R.string.video_back), back, Modifier.focusRequester(initial),
+                TvPillButton(stringResource(R.string.video_back), back, Modifier.focusRequester(focus.signIn),
                     enabled = !state.busy, emphasized = true)
                 TvPillButton(stringResource(R.string.sign_out), signOut, enabled = !state.busy)
             } else {
-                LoginFields(state, state.server.ifBlank { defaultHost }, initial, signIn, other)
+                LoginFields(state, address, focus, signIn, other)
             }
         }
     }
-    LaunchedEffect(Unit) { initial.requestFocus() }
+    LaunchedEffect(Unit) {
+        when {
+            state.connected -> focus.signIn
+            address.isBlank() -> focus.server.target
+            else -> focus.email.target
+        }.requestFocus()
+    }
 }
 
 @Composable
 private fun LoginFields(
     state: LoginState,
     address: String,
-    initial: FocusRequester,
+    focus: LoginFocus,
     signIn: (String, String, String) -> Unit,
     other: () -> Unit,
 ) {
@@ -119,16 +118,19 @@ private fun LoginFields(
         keyboard?.hide()
         signIn(host.text.toString(), email.text.toString(), password.text.toString())
     }
-    val focus = Modifier.focusRequester(initial)
-    LoginField(R.string.server_url_text, host, KeyboardType.Uri,
-        if (address.isBlank()) focus else Modifier)
-    LoginField(R.string.email, email, KeyboardType.Email,
-        if (address.isNotBlank()) focus else Modifier)
-    LoginField(R.string.password, password, KeyboardType.Password, onDone = submit)
+    LoginField(R.string.server_url_text, host, KeyboardType.Uri, focus.server)
+    LoginField(R.string.email, email, KeyboardType.Email, focus.email)
+    LoginField(R.string.password, password, KeyboardType.Password, focus.password, onDone = submit)
     LoginMessage(state, host.text.toString())
     Row(horizontalArrangement = Arrangement.spacedBy(ImmichTheme.spacing.sm)) {
-        TvPillButton(stringResource(R.string.sign_in), submit, emphasized = true, enabled = !state.busy)
-        TvPillButton(stringResource(R.string.login_other), other, enabled = !state.busy)
+        TvPillButton(
+            stringResource(R.string.sign_in), submit, focus.button(focus.signIn).testTag("login_submit"),
+            emphasized = true, enabled = !state.busy,
+        )
+        TvPillButton(
+            stringResource(R.string.login_other), other, focus.button(focus.other).testTag("login_other"),
+            enabled = !state.busy,
+        )
     }
 }
 
@@ -158,27 +160,15 @@ private fun LoginField(
     @StringRes label: Int,
     state: TextFieldState,
     kind: KeyboardType,
-    modifier: Modifier = Modifier,
+    focus: LoginFieldFocus,
     onDone: (() -> Unit)? = null,
 ) {
-    val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val input = modifier.fillMaxWidth().testTag("login_$kind").onPreviewKeyEvent { event ->
-        val down = event.type == KeyEventType.KeyDown
-        when (event.key) {
-            Key.DirectionDown -> !down || focus.moveFocus(FocusDirection.Down)
-            Key.DirectionUp -> !down || focus.moveFocus(FocusDirection.Up)
-            Key.DirectionCenter -> {
-                if (down) keyboard?.show()
-                true
-            }
-            else -> false
-        }
-    }
+    val input = focus.input(keyboard).fillMaxWidth().testTag("login_$kind")
     val options = KeyboardOptions(
         keyboardType = kind,
         autoCorrectEnabled = false,
-        showKeyboardOnFocus = true,
+        showKeyboardOnFocus = focus.editing,
         imeAction = if (onDone == null) ImeAction.Next else ImeAction.Done,
     )
     val caption: @Composable () -> Unit = { Text(stringResource(label), style = ImmichTheme.typography.body) }
@@ -191,7 +181,7 @@ private fun LoginField(
             label = { caption() },
             shape = ImmichTheme.shapes.row,
             keyboardOptions = options,
-            onKeyboardAction = { focus.moveFocus(FocusDirection.Down) },
+            onKeyboardAction = { focus.advance(keyboard) },
         )
     } else {
         OutlinedSecureTextField(

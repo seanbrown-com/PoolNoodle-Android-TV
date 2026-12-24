@@ -1,5 +1,6 @@
 package nl.giejay.android.tv.immich
 
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Color
 import androidx.core.graphics.drawable.toBitmap
@@ -15,6 +16,17 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "xhdpi")
 class TvBannerTest {
+    @Test
+    fun sideloadedFireTvAndLeanbackResolveTheSameWideArtwork() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val app = context.applicationInfo
+        val launcher = context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
+        assertThat(app.banner).isEqualTo(R.drawable.pool_banner)
+        assertThat(app.icon).isEqualTo(app.banner)
+        assertThat(launcher.icon).isEqualTo(app.banner)
+        assertThat(launcher.banner).isEqualTo(app.banner)
+    }
+
     @Test
     fun launcherShowsTheNoodleLeftOfTheWordmarkOnLightBlue() {
         val context = ApplicationProvider.getApplicationContext<Context>()

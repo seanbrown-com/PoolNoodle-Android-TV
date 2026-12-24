@@ -642,7 +642,7 @@
     <string name="details_loading">Loading photo details…</string>
     <string name="details_error">Could not load photo details</string>
     <string name="poolnoodle_name" translatable="false">PoolNoodle</string>
-    <string name="login_hint">Use your PoolNoodle account</string>
+    <string name="login_hint">Use Up and Down to move. Press Select to type.</string>
     <string name="login_connected">Signed in on this TV</string>
     <string name="login_other">Other sign-in options</string>
     <string name="login_required">Enter your email and password.</string>

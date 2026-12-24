@@ -2,6 +2,14 @@
 
 Black-box Appium + WebdriverIO + Cucumber scenarios driven by [`@giejay/android-e2e-runner`](https://github.com/giejay/android-e2e-runner) against an isolated Immich server stack (`docker-compose.e2e.yml`).
 
+## Sign-in with a remote
+
+Launch a signed-out TV build on the email sign-in screen with the on-screen keyboard enabled.
+Set `ANDROID_SERIAL` to that device and run `python3 e2e/login_focus.py` with ADB on your path.
+The check moves through the three fields and both buttons. It opens each editor with Select,
+dismisses it with Back and checks that moving focus leaves the keyboard closed. It never submits
+the form or saves a screen dump.
+
 ## Playback controls and return focus
 
 On a signed-in emulator using English labels, open a video grid and focus a recording
