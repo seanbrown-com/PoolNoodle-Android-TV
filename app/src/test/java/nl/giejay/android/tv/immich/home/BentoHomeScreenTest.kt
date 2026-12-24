@@ -67,7 +67,7 @@ class BentoHomeScreenTest {
     private fun fixtureDestinations(): List<NavDestination> = listOf(
         NavDestination(HOME_OVERVIEW_ID, R.string.home_overview),
         NavDestination(HomeSection.ALBUMS.name, R.string.albums),
-        NavDestination(HomeSection.PHOTOS.name, R.string.photos),
+        NavDestination(HomeSection.TIMELINE.name, R.string.timeline),
         NavDestination(HomeSection.PEOPLE.name, R.string.people),
         NavDestination(HomeSection.FAVORITES.name, R.string.video_favorites),
         NavDestination(HomeSection.SEASONAL.name, R.string.seasonal),
@@ -120,7 +120,6 @@ class BentoHomeScreenTest {
         HomeSectionState(
             sectionId = HomeSection.EVENTS.name,
             titleRes = HomeSection.EVENTS.titleRes,
-            subtitle = "/library/2025\n/library/2024\n/phone/camera",
         ),
         HomeSectionState(
             sectionId = HomeSection.SETTINGS.name,
@@ -194,10 +193,11 @@ class BentoHomeScreenTest {
         composeRule.onNodeWithText("Tonight").assertIsDisplayed()
         composeRule.onNodeWithText("Summit day, Longs Peak").assertIsDisplayed()
         composeRule.onNodeWithText("49").assertIsDisplayed()
-        composeRule.onNodeWithText("/library/2025").assertIsDisplayed()
+        composeRule.onNodeWithTag("bento_tile_${HomeSection.EVENTS.name}").assertIsDisplayed()
 
         composeRule.onNodeWithTag("bento_hero_tile").performClick()
         composeRule.onNodeWithTag("bento_tile_${HomeSection.ALBUMS.name}").performClick()
+        composeRule.onNodeWithTag("bento_tile_${HomeSection.EVENTS.name}").performClick()
         composeRule.onNodeWithTag("bento_tile_${HomeSection.SETTINGS.name}").performClick()
         composeRule.onNodeWithTag("nav_item_${HomeSection.ALBUMS.name}").performClick()
 
@@ -207,6 +207,7 @@ class BentoHomeScreenTest {
                 state.sections.first().cards.first(),
             ),
             HomeAction.OpenSection(HomeSection.ALBUMS.name),
+            HomeAction.OpenSection(HomeSection.EVENTS.name),
             HomeAction.OpenScreensaverSettings,
         ).inOrder()
         assertThat(selectedNav).containsExactly(HomeSection.ALBUMS.name)

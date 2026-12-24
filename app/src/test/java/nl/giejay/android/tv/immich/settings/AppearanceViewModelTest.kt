@@ -63,11 +63,12 @@ class AppearanceViewModelTest {
         val (viewModel, _) = createViewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
 
-        viewModel.onAction(AppearanceAction.ToggleSection(HomeSection.PARTNERS))
+        viewModel.onAction(AppearanceAction.ToggleSection(HomeSection.FAVORITES))
         viewModel.onAction(AppearanceAction.ToggleSection(HomeSection.SETTINGS))
 
         val afterToggle = viewModel.uiState.value.sections
-        assertThat(afterToggle.first { it.section == HomeSection.PARTNERS }.visible).isFalse()
+        assertThat(afterToggle.map { it.section }).doesNotContain(HomeSection.PARTNERS)
+        assertThat(afterToggle.first { it.section == HomeSection.FAVORITES }.visible).isFalse()
         assertThat(afterToggle.first { it.section == HomeSection.SETTINGS }.visible).isTrue()
 
         val initialAlbumsIndex = afterToggle.indexOfFirst { it.section == HomeSection.ALBUMS }
@@ -82,7 +83,7 @@ class AppearanceViewModelTest {
         val (viewModel, _) = createViewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
 
-        viewModel.onAction(AppearanceAction.ToggleSection(HomeSection.RANDOM))
+        viewModel.onAction(AppearanceAction.ToggleSection(HomeSection.EVENTS))
         viewModel.onAction(AppearanceAction.MoveSectionDown(HomeSection.TIMELINE))
         viewModel.onAction(AppearanceAction.ResetHomeLayout)
 
