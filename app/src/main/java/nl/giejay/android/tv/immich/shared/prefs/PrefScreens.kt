@@ -1,6 +1,5 @@
 package nl.giejay.android.tv.immich.shared.prefs
 
-import androidx.preference.Preference
 import nl.giejay.android.tv.immich.R
 
 data object ViewSlideshowDisplayPrefScreen : PrefScreen(
@@ -191,9 +190,6 @@ data object DebugPrefScreen : PrefScreen(
     titleRes = R.string.debug_settings,
     key = "debug",
     children = listOf(
-        PrefCategory(children = listOf(DEBUG_MODE, USER_ID)),
+        PrefCategory(children = listOf(DEBUG_MODE)),
     ),
-    onViewCreated = { prefManager ->
-        prefManager.findPreference<Preference>(USER_ID.key())?.summary = PreferenceManager.get(USER_ID)
-    },
 )

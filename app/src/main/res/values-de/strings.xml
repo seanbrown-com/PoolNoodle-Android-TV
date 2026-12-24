@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Deutsche Übersetzung -->
 <resources>
-    <!-- Strings for the "No Firebase" screen -->
-    <string name="no_firebase_title">Firebase nicht eingerichtet</string>
-    <string name="no_firebase_body">Für diese App ist Firebase nicht eingerichtet. Kontobezogene Funktionen sind deshalb aus, und der Wiedergabefortschritt wird nur auf diesem Gerät gespeichert. Wie man Firebase einrichtet, steht in der Readme-Datei.</string>
     <string name="continue_text">Weiter</string>
 
     <!-- Menus -->

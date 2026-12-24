@@ -25,7 +25,7 @@ def visible_tiles():
     focus = None
     for node in tree.iter("node"):
         tag = node.get("resource-id", "")
-        if not node.get("package", "").startswith("nl.giejay.android.tv.immich"):
+        if not node.get("package", "").startswith("com.seanbrown.poolnoodle.tv"):
             continue
         if not tag.startswith(("asset_tile_", "photo_search_result_")):
             continue

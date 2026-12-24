@@ -38,11 +38,11 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           test -e /dev/kvm || { echo "::error::No /dev/kvm on runner"; exit 1; }
 
-      - name: Set up JDK 17
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -59,8 +59,7 @@ jobs:
 
       - name: Create dummy local build files
         run: |
-          cp app/strings_other.xml.example app/src/main/res/values/strings-other.xml
-          cp app/google-services.example app/google-services.json
+          cp app/strings_other.xml.example app/src/main/res/values/strings_other.xml
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon --stacktrace

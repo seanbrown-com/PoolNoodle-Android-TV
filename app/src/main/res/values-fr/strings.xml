@@ -17,9 +17,6 @@
 
 <resources>
 
-    <!-- Strings for the "No Firebase" screen -->
-    <string name="no_firebase_title">Firebase n’est pas configuré</string>
-    <string name="no_firebase_body">Firebase n’a pas été configuré pour cette application. Cela signifie qu’aucune fonctionnalité propre au compte n’est activée et que la progression de lecture est stockée localement. Pour activer les fonctionnalités Firebase, consultez le fichier README.</string>
     <string name="continue_text">Continuer</string>
 
     <!-- Menus -->

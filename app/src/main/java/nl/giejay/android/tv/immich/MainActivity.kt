@@ -165,9 +165,6 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /**
-     * Chooses whether to show the browse screen or the "no Firebase" notice
-     */
     private fun loadStartingPage() {
         if (!PreferenceManager.isLoggedId()) {
             Timber.i("Start page is authentication")

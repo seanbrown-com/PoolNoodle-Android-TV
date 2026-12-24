@@ -1,79 +1,37 @@
-#!/bin/bash
-
-set -e
-
-usage() {
-  echo "Usage: $0 <version> [--no-increment-code] [--no-commit]"
-}
-
-VERSION=""
-INCREMENT_CODE=true
-CREATE_COMMIT=true
-
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --no-increment-code)
-      INCREMENT_CODE=false
-      ;;
-    --no-commit)
-      CREATE_COMMIT=false
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    -*)
-      echo "Unknown option: $1"
-      usage
-      exit 1
-      ;;
-    *)
-      if [ -z "$VERSION" ]; then
-        VERSION="$1"
-      else
-        echo "Unexpected argument: $1"
-        usage
-        exit 1
-      fi
-      ;;
-  esac
-  shift
-done
-
-if [ -z "$VERSION" ]; then
-  usage
+#!/usr/bin/env bash
+# Prepare a local release. Publishing requires an explicit git push.
+set -euo pipefail
+cd "$(dirname "$0")"
+version=${1:-}
+if [[ $# != 1 || ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+  echo "Usage: $0 MAJOR.MINOR.PATCH" >&2
+  exit 2
+fi
+tag="poolnoodle-tv-$version"
+branch=$(git symbolic-ref --quiet --short HEAD)
+if [[ -n $(git status --porcelain) ]] || git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+  echo "Use a clean branch and a new release tag." >&2
   exit 1
 fi
+current=$(./get-version.sh)
+if [[ "$current" != "$version" ]]; then
+  python3 - "$current" "$version" <<'PY'
+from pathlib import Path
+import re
+import sys
 
-GRADLE_FILE="app/build.gradle"
-
-# Update versionName
-sed -i '' "s/versionName \".*\"/versionName \"$VERSION\"/" "$GRADLE_FILE"
-
-# Determine versionCode
-CURRENT_CODE=$(grep versionCode "$GRADLE_FILE" | head -1 | grep -o '[0-9]\+')
-NEW_CODE="$CURRENT_CODE"
-
-if [ "$INCREMENT_CODE" = true ]; then
-  NEW_CODE=$((CURRENT_CODE + 1))
-  sed -i '' "s/versionCode $CURRENT_CODE/versionCode $NEW_CODE/" "$GRADLE_FILE"
+current, target = sys.argv[1:]
+if tuple(map(int, current.split("."))) >= tuple(map(int, target.split("."))):
+    raise SystemExit("The release version must increase.")
+path = Path("app/build.gradle")
+source = path.read_text()
+updated, count = re.subn(r'\bversionCode (\d+)', lambda m: f"versionCode {int(m[1]) + 1}", source)
+if count != 1 or source.count(f'versionName "{current}"') != 1:
+    raise SystemExit("Check versionCode and versionName in app/build.gradle.")
+path.write_text(updated.replace(f'versionName "{current}"', f'versionName "{target}"'))
+PY
+  git commit -m "Release PoolNoodle TV v$version" -- app/build.gradle
 fi
-
-# Commit changes if requested
-if [ "$CREATE_COMMIT" = true ]; then
-  git add "$GRADLE_FILE"
-  git commit -m "Create new release: $VERSION ($NEW_CODE)"
-  echo "Created commit for release $VERSION."
-else
-  echo "Skipped commit (--no-commit); tag will be created on the latest existing commit."
-fi
-
-# Always create a tag for the release
-git tag "v$VERSION"
-echo "Created tag v$VERSION."
-
-if [ "$INCREMENT_CODE" = true ]; then
-  echo "Updated to versionName $VERSION and incremented versionCode to $NEW_CODE."
-else
-  echo "Updated to versionName $VERSION and kept versionCode at $NEW_CODE."
-fi
+git tag -a "$tag" -m "PoolNoodle TV v$version"
+printf 'Prepared %s. To start GitHub Actions, run\n' "$tag"
+printf 'git push --atomic origin HEAD:refs/heads/%q refs/tags/%q\n' "$branch" "$tag"

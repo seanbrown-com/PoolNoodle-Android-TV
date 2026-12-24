@@ -16,9 +16,6 @@
   -->
 
 <resources>
-    <!-- Strings for the "No Firebase" screen -->
-    <string name="no_firebase_title">Firebase no está configurado</string>
-    <string name="no_firebase_body">Firebase no se ha configurado en esta aplicación. Por eso no hay funciones vinculadas a una cuenta y el progreso de reproducción se guarda en el dispositivo. Para activar las funciones de Firebase, consulta el archivo README.</string>
     <string name="continue_text">Continuar</string>
 
     <!-- Menus -->

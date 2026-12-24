@@ -77,11 +77,12 @@ class PrefRowMapperTest {
     }
 
     @Test
-    fun showsStoredUserIdAsActionValue() {
+    fun doesNotExposeLegacyReportingIdInDebugSettings() {
         val prefs = FakeAppPreferences(mapOf("user_id" to "user-123"))
-        val userId = rows(DebugPrefScreen.toSections(prefs)).single { it.key == "user_id" } as PrefRow.Action
+        val keys = rows(DebugPrefScreen.toSections(prefs)).map { it.key }
 
-        assertThat(userId.value).isEqualTo("user-123")
+        assertThat(keys).contains("debug_mode")
+        assertThat(keys).doesNotContain("user_id")
     }
 
     @Test

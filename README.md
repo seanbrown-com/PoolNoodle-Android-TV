@@ -2,7 +2,34 @@
 
 Browse and play the videos on your [PoolNoodle server](https://github.com/seanbrown-com/pool-noodle)
 with a TV remote. This is a fork of [Immich Android TV](https://github.com/giejay/Immich-Android-TV).
-It retains the Immich API, Android package ID, deep links and preference keys for compatibility.
+It uses the Immich API and its own Android application ID, `com.seanbrown.poolnoodle.tv`.
+
+## Installation
+
+Download the [latest signed APK](https://github.com/seanbrown-com/PoolNoodle-Android-TV/releases/latest/download/PoolNoodle-TV.apk)
+and its [SHA-256 checksum](https://github.com/seanbrown-com/PoolNoodle-Android-TV/releases/latest/download/PoolNoodle-TV.apk.sha256)
+to the same folder. For an older build, download both files from the same [release](https://github.com/seanbrown-com/PoolNoodle-Android-TV/releases).
+
+1. Use Android TV or Android-based Fire TV running Android 7.0 (API 24) or later. Vega OS cannot install APKs.
+2. On your computer, install [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools).
+   On Fire TV, open **Settings → My Fire TV → About**. Select the device name seven times if **Developer Options** is hidden.
+   Enable **ADB debugging** under **Developer Options** and find the TV's IP address under **About → Network**.
+3. Open a terminal in the download folder. Replace `TV_IP` with the TV's address and accept the connection prompt on the TV.
+
+~~~sh
+shasum -a 256 -c PoolNoodle-TV.apk.sha256
+adb connect TV_IP:5555
+adb -s TV_IP:5555 install -r PoolNoodle-TV.apk
+adb disconnect TV_IP:5555
+~~~
+
+Stop if verification fails. On Linux, `sha256sum -c PoolNoodle-TV.apk.sha256` also works.
+Turn off ADB debugging when done. Launch **PoolNoodle** from the TV's apps.
+This first release installs alongside earlier debug builds and Immich Android TV. Sign in once in the new app.
+Future updates use the same installation command and retain your settings.
+
+Public builds have no preconfigured server, demo login, Firebase Analytics or Crashlytics.
+For signing details and future releases, see [Releasing PoolNoodle TV](RELEASING.md).
 
 ## PoolNoodle TV sign-in
 
@@ -14,8 +41,8 @@ was unreachable during sign-out, you can also revoke that session in the web app
 
 For the local Docker test, debug builds on Android Studio emulators prefill
 `http://10.0.2.2:2284` (the host Mac). On physical TVs, use the reachable address of
-your server, preferably HTTPS. **Other sign-in options** opens the existing API key and
-phone flows. An API key is optional for email sign-in.
+your server, preferably HTTPS. **Other sign-in options** allows API key sign-in.
+Email sign-in requires no API key.
 
 ## Home videos
 
@@ -37,13 +64,12 @@ repeating one in the same pass. Both switches apply to the current playback sess
 
 ## Build
 
-Use JDK 21, the Android SDK with platform 37 and Build Tools 37.0.0.
+Use JDK 25, Android SDK Platform 37.0 and Build Tools 37.0.0.
 
 ~~~sh
 git clone --branch codex/video-captions https://github.com/seanbrown-com/PoolNoodle-Android-TV.git
 cd PoolNoodle-Android-TV
-cp -n app/google-services.example app/google-services.json
-cp -n app/strings_other.xml.example app/src/main/res/values/strings-other.xml
+cp -n app/strings_other.xml.example app/src/main/res/values/strings_other.xml
 ./gradlew :app:assembleDebug :app:testDebugUnitTest detekt
 ~~~
 
@@ -76,5 +102,5 @@ and [Immich](https://github.com/immich-app/immich). You can
    192.168.xx.xx.
 5. If you have an Amazon Fire TV, first execute this command and reboot after: 'adb shell settings put secure amazon_ambient_enabled 0'
 6. Execute the following command: 'adb shell settings put secure
-   screensaver_components nl.giejay.android.tv.immich/.screensaver.ScreenSaverService'
+   screensaver_components com.seanbrown.poolnoodle.tv/nl.giejay.android.tv.immich.screensaver.ScreenSaverService'
 7. Done!

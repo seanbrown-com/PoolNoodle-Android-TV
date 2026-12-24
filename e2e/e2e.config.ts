@@ -22,7 +22,7 @@ export default defineConfig({
     tv: {
       avd: 'Television_4K',
       inputMode: 'dpad',
-      appPackage: 'nl.giejay.android.tv.immich.debug',
+      appPackage: 'com.seanbrown.poolnoodle.tv.debug',
       appActivity: 'nl.giejay.android.tv.immich.MainActivity',
       apk: () => findNewestApk(APK_DIR, /^PoolNoodle-TV-.*\.apk$/, 'PoolNoodle-TV-debug.apk'),
       build: {

@@ -240,15 +240,4 @@
             android:id="@+id/action_home_to_donate"
             app:destination="@id/donateFragment" />
     </fragment>
-
-    <fragment
-        android:id="@+id/noFirebaseFragment"
-        android:name="nl.giejay.android.tv.immich.auth.AuthByPhoneFragment"
-        android:label="NoFirebaseFragment">
-        <action
-            android:id="@+id/action_noFirebaseFragment_to_browseFragment"
-            app:destination="@id/homeFragment"
-            app:popUpTo="@id/noFirebaseFragment"
-            app:popUpToInclusive="true" />
-    </fragment>
 </navigation>

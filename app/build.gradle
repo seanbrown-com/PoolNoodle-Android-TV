@@ -3,8 +3,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias libs.plugins.android.application
     alias libs.plugins.compose.compiler
-    alias libs.plugins.google.gms.google.services
-    alias libs.plugins.google.firebase.crashlytics
     id 'kotlin-parcelize'
     alias libs.plugins.navigation.safeargs.kotlin
     alias libs.plugins.google.devtools.ksp
@@ -16,23 +14,14 @@ plugins {
 android {
     compileSdk = 37
     defaultConfig {
-        applicationId "nl.giejay.android.tv.immich"
+        applicationId "com.seanbrown.poolnoodle.tv"
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 159
-        versionName "8.1.0"
+        versionCode 160
+        versionName "1.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testOptions.unitTests.includeAndroidResources = true
-    }
-
-    signingConfigs {
-        release {
-            storeFile file(System.getenv("RELEASE_KEYSTORE_PATH") ?: "keystore")
-            storePassword System.getenv("RELEASE_KEYSTORE_PASSWORD") ?: "dummy"
-            keyAlias System.getenv("RELEASE_KEY_ALIAS") ?: "immich"
-            keyPassword System.getenv("RELEASE_KEY_PASSWORD") ?: "dummy"
-        }
     }
 
     buildTypes {
@@ -43,7 +32,6 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
         }
     }
 
@@ -103,10 +91,6 @@ dependencies {
     implementation libs.androidx.navigation.ui.ktx
     implementation libs.androidx.leanback.preference
     implementation libs.arrow.core
-
-    implementation platform(libs.firebase.bom)
-    implementation libs.firebase.analytics
-    implementation libs.firebase.crashlytics
 
     // Cast library used for Cast Connect feature
 //    implementation "com.google.android.gms:play-services-cast-tv:$cast_tv_version"
