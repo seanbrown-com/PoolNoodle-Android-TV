@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $# == 1 && ( $1 == check || $1 == release ) ]] || exit 2
 ./scripts/test-release.sh
+# Ubuntu runners set ANDROID_HOME without adding the command-line tools to PATH.
+export PATH="${ANDROID_HOME:?}/cmdline-tools/latest/bin:$PATH"
 sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
 config=app/src/main/res/values/strings_other.xml
 test ! -e "$config"

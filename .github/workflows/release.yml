@@ -56,7 +56,8 @@ jobs:
           name: unsigned-tv
           path: unsigned
       - name: Install Android signing tools
-        run: sdkmanager 'build-tools;37.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;37.0.0'
       - name: Align, sign and verify against the pinned certificate
         env:
           KEYSTORE_B64: ${{ secrets.POOLNOODLE_TV_KEYSTORE_B64 }}
