@@ -17,8 +17,8 @@ android {
         applicationId "com.seanbrown.poolnoodle.tv"
         minSdkVersion 24
         targetSdkVersion 37
-        versionCode 161
-        versionName "1.0.1"
+        versionCode 162
+        versionName "1.0.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testOptions.unitTests.includeAndroidResources = true

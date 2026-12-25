@@ -1,11 +1,11 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <size android:width="160dp" android:height="90dp" />
+            <size android:width="160dp" android:height="160dp" />
             <solid android:color="#91CEF8" />
         </shape>
     </item>
-    <!-- Keep the artwork in the same order regardless of the launcher's locale. -->
+    <!-- Android 7 lacks fractional insets. Keep the artwork in the same order regardless of the launcher's locale. -->
     <item
         android:width="46dp"
         android:height="46dp"

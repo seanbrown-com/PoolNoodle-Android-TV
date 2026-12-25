@@ -17,20 +17,23 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "xhdpi")
 class TvBannerTest {
     @Test
-    fun sideloadedFireTvAndLeanbackResolveTheSameWideArtwork() {
+    fun launcherAndApplicationProvideBothSquareAndWideArtwork() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val app = context.applicationInfo
         val launcher = context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
         assertThat(app.banner).isEqualTo(R.drawable.pool_banner)
-        assertThat(app.icon).isEqualTo(app.banner)
-        assertThat(launcher.icon).isEqualTo(app.banner)
+        assertThat(app.icon).isEqualTo(R.drawable.pool_icon)
+        assertThat(launcher.icon).isEqualTo(app.icon)
         assertThat(launcher.banner).isEqualTo(app.banner)
     }
 
     @Test
     fun launcherShowsTheNoodleLeftOfTheWordmarkOnLightBlue() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val banner = requireNotNull(context.getDrawable(R.drawable.pool_banner)).toBitmap()
+        val artwork = requireNotNull(context.getDrawable(R.drawable.pool_banner))
+        assertThat(artwork.intrinsicWidth).isEqualTo(1280)
+        assertThat(artwork.intrinsicHeight).isEqualTo(720)
+        val banner = artwork.toBitmap(320, 180)
         assertThat(banner.width).isEqualTo(320)
         assertThat(banner.height).isEqualTo(180)
 
@@ -46,5 +49,25 @@ class TvBannerTest {
         val ink = Color.rgb(11, 41, 72)
         assertThat((100 until 200).map { banner.getPixel(it, middle) }).contains(ink)
         assertThat((200 until 310).map { banner.getPixel(it, middle) }).contains(ink)
+    }
+
+    @Test
+    fun squareLauncherUsesTheFullBlueSurfaceAndKeepsBothSidesOfTheBrand() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val icon = requireNotNull(context.getDrawable(R.drawable.pool_icon))
+        assertThat(icon.intrinsicWidth).isWithin(1).of(icon.intrinsicHeight)
+        val blue = Color.rgb(145, 206, 248)
+        for (size in listOf(96, 192, 320)) {
+            val square = icon.toBitmap(size, size)
+            for (i in 0 until size) {
+                assertThat(square.getPixel(i, 0)).isEqualTo(blue)
+                assertThat(square.getPixel(i, size - 1)).isEqualTo(blue)
+                assertThat(square.getPixel(0, i)).isEqualTo(blue)
+                assertThat(square.getPixel(size - 1, i)).isEqualTo(blue)
+            }
+            val row = (0 until size).map { square.getPixel(it, size / 2) }
+            assertThat(row.take(size / 3).any { Color.red(it) > 200 && Color.blue(it) < 100 }).isTrue()
+            assertThat(row.takeLast(size / 4).any { Color.red(it) < 60 && Color.green(it) < 95 }).isTrue()
+        }
     }
 }
