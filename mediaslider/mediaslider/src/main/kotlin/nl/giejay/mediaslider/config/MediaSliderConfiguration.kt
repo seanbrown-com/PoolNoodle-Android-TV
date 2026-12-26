@@ -1,6 +1,8 @@
 package nl.giejay.mediaslider.config
 
+import nl.giejay.mediaslider.model.SliderItem
 import nl.giejay.mediaslider.model.SliderItemViewHolder
+import nl.giejay.mediaslider.player.VideoPlan
 import nl.giejay.mediaslider.overlay.OverlayLayout
 import nl.giejay.mediaslider.overlay.SliderStyle
 import nl.giejay.mediaslider.plugin.SliderControllerPlugin
@@ -17,6 +19,7 @@ class MediaSliderConfiguration(
     var items: List<SliderItemViewHolder> = emptyList(),
     var loadMore: LoadMore? = null,
     var onAssetSelected: (SliderItemViewHolder) -> Unit = {},
+    val videoPlan: ((SliderItem) -> VideoPlan?)? = null,
     val videoQueue: VideoQueue? = null,
     val onAssetHidden: (String) -> Unit = {},
     var overlay: OverlayLayout = OverlayLayout(),

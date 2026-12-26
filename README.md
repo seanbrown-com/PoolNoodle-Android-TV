@@ -54,6 +54,13 @@ Pause on a video for 300 ms with the remote or a mouse to start a silent loop. M
 
 ## Playback
 
+Leave **Force original video** off for automatic playback. Starting with v1.0.3, the TV
+tries the original for unedited videos. If decoding fails or buffering lasts eight seconds,
+it requests an adaptive stream at the same position. Enable **Real-time Transcoding** in
+the server's video transcoding settings for this fallback. If the stream is unavailable,
+the player tries the normal Immich playback URL, which can serve a saved conversion.
+A session without permission to download originals uses the normal playback URL directly.
+
 Press OK to open the controls. Back closes them first. Press Back again to return to the
 last video you watched. CC toggles available subtitles. Hide archives the video after
 confirmation. You can restore it from Archive in the Immich web app.
@@ -67,7 +74,7 @@ repeating one in the same pass. Both switches apply to the current playback sess
 Use JDK 25, Android SDK Platform 37.0 and Build Tools 37.0.0.
 
 ~~~sh
-git clone --branch codex/video-captions https://github.com/seanbrown-com/PoolNoodle-Android-TV.git
+git clone --branch main https://github.com/seanbrown-com/PoolNoodle-Android-TV.git
 cd PoolNoodle-Android-TV
 cp -n app/strings_other.xml.example app/src/main/res/values/strings_other.xml
 ./gradlew :app:assembleDebug :app:testDebugUnitTest detekt

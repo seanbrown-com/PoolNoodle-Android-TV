@@ -11,6 +11,9 @@ import android.widget.ProgressBar
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import nl.giejay.mediaslider.player.AdaptivePlayback
+import nl.giejay.mediaslider.player.VideoPlan
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -31,6 +34,7 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
     private val posterView: ImageView
     private val loadingView: ProgressBar
     private var player: ExoPlayer? = null
+    private var session: AdaptivePlayback? = null
     private var awaitingFirstFrame = false
 
     init {
@@ -79,7 +83,7 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
             }
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                // if not handled, let listener handle it
+                if (session?.recover(error) == true) return
                 if (!onPlayerError(player!!, error)) {
                     listener.onPlayerError(error)
                 }
@@ -124,22 +128,26 @@ class ExoPlayerView @JvmOverloads constructor(context: Context, resourceId: Int,
         loadingView.visibility = View.GONE
     }
 
+    @OptIn(UnstableApi::class)
+    fun prepare(url: String, factory: DataSource.Factory, plan: VideoPlan?) {
+        stopSession()
+        session = AdaptivePlayback(checkNotNull(player), url, factory, plan).also { it.start() }
+    }
+
+    fun stopSession() {
+        session?.close()
+        session = null
+    }
+
     fun releasePlayer() {
+        stopSession()
         clearPoster()
         player?.release()
         player = null
     }
 
-    fun getPlayerView(): PlayerView {
-        return playerView
-    }
-
     fun getPlayer(): ExoPlayer? {
         return player
-    }
-
-    fun isReady(): Boolean {
-        return player != null
     }
 
     @OptIn(UnstableApi::class)

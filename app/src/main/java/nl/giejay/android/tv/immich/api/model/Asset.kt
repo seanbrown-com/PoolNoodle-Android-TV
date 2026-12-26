@@ -60,5 +60,6 @@ data class Asset(
     @Serializable(with = FlexibleNullableStringSerializer::class)
     val duration: String? = null,
     val localDateTime: String? = null,
+    val isEdited: Boolean = false,
     @kotlinx.serialization.Transient val speechExcerpt: String? = null,
 )

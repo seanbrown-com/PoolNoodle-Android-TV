@@ -297,7 +297,7 @@ class MediaSliderController(
 
     fun stopPlayer() {
         currentPlayer?.let {
-            if (it.isPlaying || it.isLoading) it.stop()
+            it.stop()
         }
         clearKeepScreenOnFlags()
     }

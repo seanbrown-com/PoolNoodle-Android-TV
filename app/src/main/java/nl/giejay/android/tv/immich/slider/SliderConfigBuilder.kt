@@ -51,6 +51,7 @@ fun buildViewerSliderConfig(
     val baseOverlay = PreferenceManager.resolveOverlayLayout(MetaDataScreen.VIEWER)
     val overlay = if (hideMediaCount) baseOverlay.withoutField(MetaDataType.MEDIA_COUNT) else baseOverlay
     return MediaSliderConfiguration(
+        videoPlan = ::videoPlan,
         playback = PlaybackConfig(
             startPosition = startPosition,
             interval = PreferenceManager.get(SLIDER_INTERVAL),
@@ -96,6 +97,7 @@ fun buildScreensaverSliderConfig(
         ),
     )
     return MediaSliderConfiguration(
+        videoPlan = ::videoPlan,
         playback = PlaybackConfig(
             startPosition = 0,
             interval = PreferenceManager.get(SCREENSAVER_INTERVAL),

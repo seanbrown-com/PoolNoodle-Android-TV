@@ -128,6 +128,7 @@ fun Asset.toSliderItem(
         ApiUtil.getThumbnailUrl(hostName, this.id, "preview", loadEditedPhoto),
         isPanorama = this.isPanoramaImage(),
         isFavorite = this.isFavorite,
+        isEdited = this.isEdited,
     )
 }
 

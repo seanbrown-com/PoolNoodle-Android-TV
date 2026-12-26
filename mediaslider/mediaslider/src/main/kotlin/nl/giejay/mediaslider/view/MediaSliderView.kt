@@ -1,11 +1,9 @@
 package nl.giejay.mediaslider.view
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
@@ -15,12 +13,9 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.viewpager.widget.ViewPager
 import com.google.common.collect.Iterables
 import com.google.common.collect.Lists
@@ -73,6 +68,7 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
 
     // internal
     protected val controller: MediaSliderController
+    private var activePage: ExoPlayerView? = null
     private var defaultExoFactory = DefaultHttpDataSource.Factory()
     private var pagerAdapter: ScreenSlidePagerAdapter? = null
     private var loading = false
@@ -213,10 +209,12 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
                         loading = false
                     }
                 }
-                controller.stopPlayer()
                 if (sliderItemIndex != mPager.currentItem) {
                     return
                 }
+                activePage?.stopSession()
+                activePage = null
+                controller.stopPlayer()
                 val sliderItem = config.items[sliderItemIndex]
                 val mainItem = sliderItem.mainItem
 
@@ -228,20 +226,18 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
 
                 if (sliderItem.type == SliderItemType.VIDEO) {
                     val viewTag = mPager.findViewWithTag<ExoPlayerView>("view$sliderItemIndex") ?: return
-                    if (!viewTag.isReady()) {
+                    val player = viewTag.getPlayer() ?: run {
                         Timber.e("Player is not initialized properly, cannot play video.")
                         Toast.makeText(context, "Player is not initialized properly, cannot play video.", Toast.LENGTH_LONG).show()
                         return
                     }
-                    val player = viewTag.getPlayer()!!
                     controller.setCurrentPlayer(player)
                     player.seekTo(0, 0)
                     if (player.playbackState == Player.STATE_IDLE && sliderItem.url != null) {
-                        prepareMedia(sliderItem.url!!, player, defaultExoFactory)
+                        activePage = viewTag
+                        viewTag.prepare(sliderItem.url!!, defaultExoFactory, config.videoPlan?.invoke(mainItem))
                     }
-                    if (!config.playback.isVideoSoundEnable) {
-                        player.volume = 0f
-                    }
+                    if (!config.playback.isVideoSoundEnable) player.volume = 0f
                     player.playWhenReady = true
                     controller.configureController(sliderItem, sliderItemIndex)
                 } else {
@@ -279,6 +275,8 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
     fun onDestroy() {
         ioScope.cancel()
         viewPlugins.forEach { it.onDestroy(viewPluginContext) }
+        activePage?.stopSession()
+        activePage = null
         controller.onDestroy()
     }
 
@@ -347,16 +345,4 @@ open class MediaSliderView(context: Context) : ConstraintLayout(context) {
 
     /** Delegates to [MediaSliderController.toggleSlideshow]. Part of the public API for external callers. */
     open fun toggleSlideshow(showPlayIndicator: Boolean) = controller.toggleSlideshow(showPlayIndicator)
-
-
-    companion object {
-        @SuppressLint("UnsafeOptInUsageError")
-        fun prepareMedia(mediaUrl: String, player: ExoPlayer, factory: DefaultHttpDataSource.Factory) {
-            val mediaUri = Uri.parse(mediaUrl)
-            val mediaItem = MediaItem.fromUri(mediaUri)
-            val mediaSource = ProgressiveMediaSource.Factory(factory).createMediaSource(mediaItem)
-            player.setMediaSource(mediaSource, 0L)
-            player.prepare()
-        }
-    }
 }
