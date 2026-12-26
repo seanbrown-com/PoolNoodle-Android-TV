@@ -35,6 +35,11 @@ object ApiClientFactory {
             ?.let { it.encodedPath.trimEnd('/') + "/api/" }
             ?.takeIf { url.encodedPath.startsWith(it) } ?: return this
         val builder = newBuilder()
+        // Reuse the server's opt-in video scope for counts, results and companion lookups.
+        val endpoint = url.encodedPath.removePrefix(prefix).substringBefore('/')
+        if (endpoint in setOf("timeline", "search", "gallery", "home-videos", "view")) {
+            builder.header("X-PoolNoodle-Web", "1")
+        }
         // The Home videos service accepts a session cookie for titles and captions.
         if (config.sessionToken.isNotEmpty() && url.encodedPath.startsWith(prefix + "home-videos/")) {
             builder.header("Cookie", "immich_access_token=" + config.sessionToken)

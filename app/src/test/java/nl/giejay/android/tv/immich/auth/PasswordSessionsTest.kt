@@ -80,6 +80,20 @@ class PasswordSessionsTest {
         }
     }
 
+    @Test fun videoScopeFollowsTheConfiguredServerAndApiPrefix() {
+        for (token in listOf("session", "")) {
+            val client = ApiClientFactory.getClient(ApiClientConfig("$host/gallery", "key", false, false, token))
+            val browse = listOf("timeline/buckets", "search/metadata", "search/smart", "home-videos/tags",
+                "gallery/map/markers", "view/folder").map { "/gallery/api/$it" }
+            for (path in browse + listOf("/api/search/metadata", "/gallery/api/assets/id/video/playback")) {
+                server.enqueue(MockResponse())
+                client.newCall(Request.Builder().url(host + path).build()).execute().close()
+                val expected = if (path in browse) "1" else null
+                assertThat(server.takeRequest().getHeader("X-PoolNoodle-Web")).isEqualTo(expected)
+            }
+        }
+    }
+
     @Test fun existingKeyRemainsValidAndPlaintextSessionIsIgnored() {
         val preferences = FakeAppPreferences(mapOf(HOST_NAME.key() to host, API_KEY.key() to "oldKey"))
         assertThat(preferences.get(SESSION_TOKEN)).isEmpty()

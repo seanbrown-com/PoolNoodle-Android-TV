@@ -46,6 +46,15 @@ Email sign-in requires no API key.
 
 ## Home videos
 
+Starting with v1.0.4, the TV timeline requests the same Live Photo exclusions as PoolNoodle web.
+On a compatible server, both the day count and the grid omit paired motion clips and short
+videos with a Live Photo identifier. Ordinary short recordings stay visible. Duplicate groups
+remain available for review under **Utilities → Duplicates** in Immich.
+
+The launcher has a 16∶9 banner and a square PNG. Both include the PoolNoodle name beside
+the noodle. Some Fire TV launchers place a square icon inside a wider tile and control the
+padding around it.
+
 Pause on a video for 300 ms with the remote or a mouse to start a silent loop. Moving away stops it. OK opens normal playback. With an email session, TV uses the short clip from the Home videos index. When a clip is missing or you use an API key, TV streams the first six seconds of playback. If the server cannot play either, the thumbnail stays visible.
 
 **Search** combines Anything, Description, Text on Screen and Spoken Word in the field selector. Use an email session for indexed tags and dialogue. The timeline shows one bar per recording day with a year selector, a focus summary and previous and next arrows.

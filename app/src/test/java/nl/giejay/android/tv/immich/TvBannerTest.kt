@@ -55,7 +55,10 @@ class TvBannerTest {
     fun squareLauncherUsesTheFullBlueSurfaceAndKeepsBothSidesOfTheBrand() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val icon = requireNotNull(context.getDrawable(R.drawable.pool_icon))
-        assertThat(icon.intrinsicWidth).isWithin(1).of(icon.intrinsicHeight)
+        // Some Fire launchers extract a bitmap without inflating XML layers.
+        assertThat(icon).isInstanceOf(android.graphics.drawable.BitmapDrawable::class.java)
+        assertThat(icon.intrinsicWidth).isEqualTo(512)
+        assertThat(icon.intrinsicHeight).isEqualTo(512)
         val blue = Color.rgb(145, 206, 248)
         for (size in listOf(96, 192, 320)) {
             val square = icon.toBitmap(size, size)
